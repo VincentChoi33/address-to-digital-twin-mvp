@@ -19,6 +19,8 @@ import tempfile
 from typing import Any
 
 DEFAULT_PROJECT_ID = "sadang_317_6"
+# Keep the validator compatible with the SimReady Foundation revision used in CI.
+SIMREADY_REQUIREMENT = "simready-validate==2026.4.9"
 DEFAULT_PROFILE = "Prop-Robotics-Neutral"
 DEFAULT_PROFILE_VERSION = "1.0.0"
 FOUNDATION_REPO = "https://github.com/NVIDIA/simready-foundation.git"
@@ -175,9 +177,9 @@ def resolve_validator(auto_install: bool) -> Path:
                 subprocess.run([str(python), "-m", "venv", str(venv_dir)], check=True, capture_output=True, text=True)
                 pip = venv_dir / "bin/pip"
                 subprocess.run([str(pip), "install", "--upgrade", "pip"], check=True)
-                subprocess.run([str(pip), "install", "simready-validate>=2026.4.8", "numpy>=1.24,<3"], check=True)
+                subprocess.run([str(pip), "install", SIMREADY_REQUIREMENT, "numpy>=1.24,<3"], check=True)
             except subprocess.CalledProcessError:
-                user_install = [str(python), "-m", "pip", "install", "--user", "simready-validate>=2026.4.8", "numpy>=1.24,<3"]
+                user_install = [str(python), "-m", "pip", "install", "--user", SIMREADY_REQUIREMENT, "numpy>=1.24,<3"]
                 try:
                     subprocess.run(user_install, check=True)
                 except subprocess.CalledProcessError:
