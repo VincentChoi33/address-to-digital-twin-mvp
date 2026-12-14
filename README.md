@@ -39,7 +39,10 @@ Read the [architecture](docs/architecture.md),
 
 **1. Address → twin pipeline** (`src/core/`, runs in Node and in the browser)
 
-*(the deployed `/api/agent` adds VWorld WFS: real parcel-anchored footprints with heights/floors — e.g. 강남파이낸스센터 33-vertex footprint, 202m/45F)*
+When VWorld WFS is available, the deployed `/api/agent` can anchor building
+footprints to parcels and include building heights and floor counts. The
+Gangnam Finance Center example has a 33-vertex footprint, a height of 202 m
+and 45 floors.
 
 - Normalizes a raw Korean address request into parcel / road / building-name candidates.
 - Geocodes through a graceful fallback chain: Juso → VWorld → Nominatim → deterministic offline coordinates (Node CLI), or straight to the offline path in the browser.
@@ -58,7 +61,7 @@ Read the [architecture](docs/architecture.md),
 
 - Terrain from **AWS Terrain Tiles** DEM with a DSM→DTM cleanup (morphological erosion + blur — the ALOS source carries tower clusters as 100m fake hills, and ocean pixels are bathymetry) and z18–19 satellite drape.
 - Real WFS/OSM **building footprints extruded** with ring sanitization; physical sky + cube environment driving PBR and water reflections; rain streaks; ACES tone mapping.
-- Disaster scenario presets (집중호우 80mm/h, 극한폭우 140mm/h, 대심도 배수터널), rainfall slider, point inspector, network-load gauge, rolling hydrograph, synthesized sound (Web Audio).
+- Compare heavy rain (80 mm/h), a cloudburst (140 mm/h) and a deep drainage tunnel. Use the rainfall slider, point inspector, drainage load gauge and rolling hydrograph. Web Audio provides synthesized sound.
 - **Graceful degradation:** if WebGL is unavailable the app keeps running in console mode — address analysis and artifact downloads still work, with a clear banner instead of a dead page.
 - LLM-style console: a deterministic local rule agent works fully offline; in deployment `/api/agent` can call an Ollama-compatible Gemma endpoint and the client falls back to the local agent when the server is absent.
 
@@ -71,20 +74,25 @@ npm ci
 npm run dev     # open the printed URL
 ```
 
-Try any Korean address in the console:
+The interface is in Korean. To load the curated Seoul sample, keep the
+default prompt or enter `317-6 Sadang-dong, Dongjak-gu, Seoul`. The parcel
+number `317-6` identifies this sample.
 
-```text
-사당동 317-6번지 디지털 트윈 만들어줘          # curated sample
-서울 강남구 테헤란로 152 디지털 트윈 프리뷰    # generated offline, on the spot
-부산 해운대구 우동 1408                        # also works — different terrain, same flow
-```
+Select the **140 mm/h** cloudburst preset. Watch where water pools on
+low-lying streets and check whether the drains reach capacity or water
+flows back through manholes.
 
-Then hit **극한폭우 (140mm/h)** and watch the twin flood: water sheets down the real terrain, ponds in the real low streets, the drain network saturates, and manholes start backflowing.
+For other locations, use the Korean spelling of the address so the offline
+preview can recognize the district or city. Examples include 152 Teheran-ro
+in Gangnam, Seoul, and 1408 U-dong in Haeundae, Busan. Offline locations
+are approximate.
 
-CLI generation (adds Juso/VWorld/Nominatim/Overpass when keys/network exist):
+To generate the Sadang example from the command line, run the following
+command in the project root. The CLI can use Juso, VWorld, Nominatim and
+Overpass when network access and any required keys are available.
 
 ```bash
-npx tsx src/core/runAddressTwin.ts --address "서울 강남구 테헤란로 152"
+npx tsx src/core/runAddressTwin.ts --address "317-6 Sadang-dong, Dongjak-gu, Seoul"
 ```
 
 Generate the committed NVIDIA Omniverse package for the Sadang sample:

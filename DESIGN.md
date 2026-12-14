@@ -174,7 +174,7 @@
 
 ## Interaction states
 - Loading:
-  - Source status shows “공간 데이터 확인 중”; warning banner says scene/data is loading.
+  - The source status reads “Checking spatial data.” A banner explains that the scene and its data are loading.
   - Agent steps show deterministic local/server path.
 - Empty:
   - Default Sadang prompt loads automatically.
@@ -196,11 +196,11 @@
   - Direct, Korean-first, technical but plain-language.
   - Explain “preview-grade” repeatedly and consistently.
 - Terminology:
-  - “프리뷰”, “공식 geometry”, “레이어 신뢰도”, “관거 부하”, “맨홀 역류”, “침수 면적”.
-  - Avoid “완전한 실측” unless the manifest confirms official source.
+  - Use consistent Korean labels for preview, official geometry, layer confidence, drainage network load, manhole backflow and flooded area.
+  - Describe the scene as fully surveyed only when the manifest confirms an official survey source.
 - Microcopy rules:
   - Each warning should say both the problem and the next action.
-  - Prefer “확인 필요” over vague “오류”.
+  - Prefer “Verification needed” to a generic “Error” message.
   - Keep all generated artifact labels stable and filename-based.
 
 ## Implementation constraints
