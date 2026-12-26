@@ -288,12 +288,12 @@ export function createUi(app: HTMLElement, twin: TwinProject, manifest: SourceMa
           <h1>주소 기반 침수 리스크 트윈</h1>
           <p>주소 입력부터 데이터 신뢰도, 강우 시나리오, NVIDIA 산출물 증거까지 한 화면에서 검토합니다.</p>
         </div>
-        <div class="topbar-stats" aria-label="실시간 침수 통계">
-          <div class="stat"><span>지표 수량</span><b id="statVolume" class="accent">0 ㎥</b></div>
-          <div class="stat"><span>침수 면적 (&gt;10cm)</span><b id="statFlooded">0 ㎡</b></div>
-          <div class="stat"><span>최대 수심</span><b id="statMaxDepth">0.00 m</b></div>
-          <div class="stat"><span>관거 부하</span><b id="statNetwork">0%</b></div>
-          <div class="stat"><span>맨홀 역류</span><b id="statBackflow">정상</b></div>
+        <div class="topbar-stats" aria-label="시연용 실시간 침수 통계">
+          <div class="stat"><span>지표 수량</span><b id="statVolume" class="accent">—</b></div>
+          <div class="stat"><span>침수 면적 (&gt;10cm)</span><b id="statFlooded">—</b></div>
+          <div class="stat"><span>최대 수심</span><b id="statMaxDepth">—</b></div>
+          <div class="stat"><span>관거 부하</span><b id="statNetwork">—</b></div>
+          <div class="stat"><span>맨홀 역류</span><b id="statBackflow">—</b></div>
         </div>
         <div class="status-stack">
           <span id="sourceStatus" class="status-pill pending">공간 데이터 확인 중</span>
@@ -369,7 +369,7 @@ export function createUi(app: HTMLElement, twin: TwinProject, manifest: SourceMa
         <div class="stage-hud">
           <span>현재 분석 주소</span>
           <b id="stageAddress">${escapeHtml(twin.addresses.parcel_address)}</b>
-          <small>로컬 Three.js 비교 레이어입니다. 기본 메인은 NVIDIA-only 융합 결과입니다.</small>
+          <small>현재 주소·강우는 로컬 Three.js 시연용 미리보기이며, 공식 침수 예측이 아닙니다.</small>
         </div>
         <div class="legend">
           <div><span class="chip target"></span>대상 건물</div>
@@ -384,22 +384,22 @@ export function createUi(app: HTMLElement, twin: TwinProject, manifest: SourceMa
           <small>WFS/필지 좌표가 정렬 기준, 위성은 드레이프 텍스처</small>
         </div>
         <div id="warningBanner" class="stage-warning">트윈을 생성하는 중입니다…</div>
-        <div id="nvidiaResultViewer" class="nvidia-result-viewer" aria-label="NVIDIA-only 융합 결과 메인 뷰어">
+        <div id="nvidiaResultViewer" class="nvidia-result-viewer" aria-label="사당 317-6 NVIDIA 보관 결과 뷰어">
           <div class="nvidia-result-top">
             <div>
               <span id="nvidiaResultProduct">${escapeHtml(defaultNvidiaVisual.product)}</span>
               <b id="nvidiaResultTitle">${escapeHtml(defaultNvidiaVisual.title)}</b>
             </div>
-            <span id="nvidiaResultStatus" class="nvidia-result-status">${escapeHtml(defaultNvidiaVisual.status)}</span>
+            <span id="nvidiaResultStatus" class="nvidia-result-status">ARCHIVED · ${escapeHtml(defaultNvidiaVisual.status)}</span>
             <button id="nvidiaLiveButton" type="button">Live ovstream 조작</button>
             <a id="nvidiaLiveOpenLink" class="nvidia-result-link" href="#" target="_blank" rel="noreferrer">새 탭</a>
-            <button id="nvidiaResultClose" type="button">로컬 Three.js 비교 보기</button>
+            <button id="nvidiaResultClose" type="button">현재 주소 미리보기</button>
           </div>
           <div id="nvidiaStaticFrame" class="nvidia-result-frame">
             <img id="nvidiaResultImage" src="${escapeHtml(defaultNvidiaVisual.imageUrl)}" alt="${escapeHtml(defaultNvidiaVisual.title)}" />
             <img id="nvidiaResultWarpOverlay" class="nvidia-warp-overlay" src="${escapeHtml(defaultNvidiaVisual.warpOverlayUrl ?? "")}" alt="NVIDIA Warp/CUDA flood depth overlay" />
             <div class="nvidia-fusion-badge">
-              <b>NVIDIA-only fused main</b>
+              <b>Archived Sadang 317-6</b>
               <span id="nvidiaResultLayerNote">RTX frame + Warp depth + Content Agents material/physics + SimReady validator</span>
             </div>
           </div>
@@ -423,7 +423,7 @@ export function createUi(app: HTMLElement, twin: TwinProject, manifest: SourceMa
         </section>
 
         <section class="panel-section nvidia-card">
-          <div class="section-title">NVIDIA로 실제 만든 것</div>
+          <div class="section-title">사당 NVIDIA 보관 증거 (2026-06)</div>
           ${nvidiaEvidenceHtml()}
         </section>
 
@@ -457,7 +457,7 @@ export function createUi(app: HTMLElement, twin: TwinProject, manifest: SourceMa
           <div class="section-title">하수 관거 부하</div>
           <div class="info-card gauges">
             <div>
-              <div class="info-row"><span>네트워크 용량 대비</span><span id="gaugeNetworkValue">0%</span></div>
+              <div class="info-row"><span>네트워크 용량 대비</span><span id="gaugeNetworkValue">—</span></div>
               <div class="gauge-track"><div class="gauge-bar" id="gaugeNetworkBar"></div></div>
             </div>
           </div>

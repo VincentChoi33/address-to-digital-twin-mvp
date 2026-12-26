@@ -89,7 +89,7 @@ export function runLocalAddressAgent(
       text:
         intent === "official_required"
           ? "정밀/공식 산출 요청으로 감지했습니다. preview와 official-required 항목을 분리해서 표시합니다."
-          : "빠른 프리뷰 요청으로 감지했습니다. 생성된 트윈 위에서 침수 시뮬레이션을 바로 실행할 수 있습니다."
+          : "빠른 프리뷰 요청으로 감지했습니다. WebGL을 지원하는 환경에서는 생성된 트윈 위에서 시연용 침수 시뮬레이션을 실행할 수 있습니다."
     }
   ];
 
@@ -102,7 +102,7 @@ export function runLocalAddressAgent(
     {
       label: "2. 좌표 후보 선택",
       status: confidence === "low" ? "warning" : "done",
-      detail: `공간 데이터 ${geocodingDisplay(manifest.geocoding.provider)} / confidence ${confidence}`
+      detail: `공간 데이터 ${isSadang ? "사당 보관 샘플 (VWorld)" : geocodingDisplay(manifest.geocoding.provider)} / confidence ${confidence}`
     },
     {
       label: "3. 프리뷰 geometry 생성",
@@ -111,8 +111,8 @@ export function runLocalAddressAgent(
     },
     {
       label: "4. 침수 시뮬 격자 구성",
-      status: "done",
-      detail: "실DEM·실건물 footprint를 GPU 수문 격자로 베이크"
+      status: "next",
+      detail: "WebGL 지원 시 지형·건물 데이터를 GPU 수문 격자로 구성 (시연용)"
     },
     {
       label: "5. 공식 데이터 업그레이드",

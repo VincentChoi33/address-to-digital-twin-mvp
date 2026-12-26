@@ -471,6 +471,26 @@ a:focus-visible {
   border-color: rgba(245, 184, 75, 0.25);
 }
 
+.scenario-btn:disabled,
+.control-grid button:disabled,
+.reset-btn:disabled,
+#rainSlider:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.scenario-btn:disabled.active,
+.control-grid button:disabled.active {
+  color: var(--text);
+  border-color: var(--panel-border);
+  background: rgba(125, 158, 210, 0.1);
+}
+
+.nvidia-result-top [hidden] {
+  display: none;
+}
+
 /* ---------------------------------------------------------------- risk and intelligence */
 
 .risk-card {

@@ -29,8 +29,8 @@ describe("NVIDIA evidence summary", () => {
 
   it("renders a Korean-facing evidence panel with caveats and visual selectors", () => {
     const html = nvidiaEvidenceHtml();
-    expect(html).toContain("NVIDIA-only main result");
-    expect(html).toContain("기본 메인 화면은 train1에서 생성한 NVIDIA 결과");
+    expect(html).toContain("Archived Sadang 317-6 evidence");
+    expect(html).toContain("현재 입력 주소 또는 강우 설정의 실시간 결과가 아니며");
     expect(html).toContain("Physics Agent");
     expect(html).toContain(`data-nvidia-visual="fused"`);
     expect(html).toContain(`data-nvidia-visual="ovrtx"`);
