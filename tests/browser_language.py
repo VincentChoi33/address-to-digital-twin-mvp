@@ -29,7 +29,7 @@ def exercise(browser, width, height, gl):
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.route("**/*", route)
     page.set_default_timeout(12000)
-    assert page.goto(SITE).status == 200
+    assert page.goto(SITE+"studio.html").status == 200
     lang = page.locator("#languageToggle")
     expect(page.locator("html")).to_have_attribute("lang", "en")
     expect(page.locator("h1")).to_have_text("Seoul flood preview")
@@ -78,10 +78,10 @@ def exercise(browser, width, height, gl):
     manifest = json.loads(download(page, "source_manifest.json"))
     assert "317_60" in manifest["project_id"]
     assert manifest["geocoding"]["provider"] == "fallback"
-    page.goto(SITE + "?lang=ko")
+    page.goto(SITE+"studio.html?lang=ko")
     expect(page.locator("html")).to_have_attribute("lang", "ko")
     lang.click()
-    page.goto(SITE)
+    page.goto(SITE+"studio.html")
     expect(page.locator("html")).to_have_attribute("lang", "en")
     assert not errors, errors
     print(f"PASS {width}x{height} WebGL={gl} EN/KO, controls, QA, session and archive scope")

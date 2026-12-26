@@ -1,27 +1,65 @@
-# Address → Digital Twin · Flood Simulator
+# Flood Twin · Address to digital twin
 
-[![CI](https://github.com/VincentChoi33/address-to-digital-twin-mvp/actions/workflows/ci.yml/badge.svg)](https://github.com/VincentChoi33/address-to-digital-twin-mvp/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[Open the block](https://vincentchoi33.github.io/address-to-digital-twin-mvp/?lang=en) · [See the difference](https://vincentchoi33.github.io/address-to-digital-twin-mvp/?lang=en&layout=change) · [한국어](https://vincentchoi33.github.io/address-to-digital-twin-mvp/?lang=ko) · [Full address studio](https://vincentchoi33.github.io/address-to-digital-twin-mvp/studio.html?lang=en)
 
-**[Open the English demo](https://vincentchoi33.github.io/address-to-digital-twin-mvp/?lang=en)** · **[한국어 데모](https://vincentchoi33.github.io/address-to-digital-twin-mvp/?lang=ko)** · No account or key required.
+**Can adding four drains reduce the amount of water on the block while the
+deepest spot stays almost the same?** Try the same rain on two inlet layouts.
+The default example opens at minute 30, just as the rain stops.
 
-1. Keep the preloaded Sadang scene. Look for the highlighted building.
-2. Choose **Cloudburst · 140 mm/h** (극한폭우 140mm/h). On mobile, tap **Try 140 mm/h rain** above the scene. Watch peak depth and drain load, then compare the **Drainage tunnel** preset.
-3. Open **Downloads** (검토 산출물) to inspect `source_manifest.json` and the localized `qa_report.html`. Expand **Archived NVIDIA results** for the June 2026 sample.
+[![An interactive Sadang block with simulated depth contours, the address highlighted in orange and a chart comparing four and eight inlets.](docs/images/block-replay.jpg)](https://vincentchoi33.github.io/address-to-digital-twin-mvp/?lang=en)
 
-The language button changes the controls, simulation messages and QA report
-in place. A link with `?lang=en` or `?lang=ko` takes precedence over the
-saved preference. Korean browsers start in Korean, other browsers in English.
-Original address input, source records and technical file identifiers are
-preserved. Switching languages does not reset the storm or re-submit the address.
+1. Press **Play** to watch 30 minutes of rain and 30 minutes of drainage.
+   Drag the timeline or select a point in the chart to compare identical minutes.
+2. Switch between **4 inlets**, **8 inlets** and **Difference**. In
+   Difference, teal shows how much shallower the water is at each cell.
+3. Choose **Place an inlet** and select open ground. Try a low spot and
+   then a high spot. Use **Undo** or **Reset** to return to the original pair.
+4. Open **Export** for both time series, the experiment settings, the
+   original geometry, the source manifest or the address QA report.
 
-The static Pages demo never sends address prompts to the server-side agent. If
-WebGL is unavailable, the analysis/export flow still works, but simulation
-controls and computed metrics are unavailable. The archived June 2026 NVIDIA
-images and acceptance evidence describe the committed Sadang sample, not the
-current address or rainfall scenario; live GPU streaming requires a separately
-configured backend. This illustrative flood preview is **not** a predictive
-flood-risk assessment or a decision-grade model.
+### What changed at minute 30?
+
+| At 140 mm/h | Four inlets | Eight inlets |
+| --- | ---: | ---: |
+| Rain received on the exposed ground | 586.4 m³ | 586.4 m³ |
+| Water remaining | 560.5 m³ | 529.8 m³ |
+| Water drained | 25.9 m³ | 56.6 m³ |
+| Ground with at least 5 cm of water | 5,039 m² | 4,886 m² |
+| Maximum depth, rounded | 25.2 cm | 25.2 cm |
+
+[![Teal contours show where the four extra inlets changed surface depth at minute 30.](docs/images/block-difference.jpg)](https://vincentchoi33.github.io/address-to-digital-twin-mvp/?lang=en&layout=change)
+
+The largest **local** drop was 19.4 cm. Subtracting the two maximum depths
+would miss it. The [calculation](src/block/runoff.ts) compares the two
+layouts at each cell before finding the largest change.
+
+### Evidence and assumptions
+
+I built a [paired simulation](docs/block-model.md), an
+[orthographic 3D view](src/block/model.ts) and a
+[2D plan view](src/block/display.ts) over the same numerical frames.
+The browser uses a worker to compute both layouts locally. No server, key
+or discrete GPU is required. Plan view retains the full experiment if WebGL 2
+is unavailable.
+
+The included Sadang example uses saved VWorld building outlines. Terrain,
+inlets, facade details and drainage behaviour in this experiment are
+illustrative. Other address inputs produce procedural geometry locally.
+The simulation has no measured street elevations, pipe network or calibration.
+It cannot predict flood risk or guide emergency decisions.
+
+## Full address studio
+
+[Open the original studio](https://vincentchoi33.github.io/address-to-digital-twin-mvp/studio.html?lang=en) · [한국어](https://vincentchoi33.github.io/address-to-digital-twin-mvp/studio.html?lang=ko)
+
+The studio retains the separate WebGL water solver, terrain and imagery
+sources, address analysis, QA and OpenUSD exports. Its **Cloudburst**
+control and **Drainage tunnel** preset use accelerated rainfall. Its
+measurements are separate from the paired block model above.
+
+With WebGL unavailable, the studio still supports address analysis and
+downloads. The archived June 2026 NVIDIA evidence applies only to the
+original Sadang sample. Live GPU streaming requires a separate backend.
 
 Type a Korean address and generate a provenance-aware 3D preview twin with
 terrain, buildings, roads, a browser flood simulation, QA artifacts, and an
@@ -57,6 +95,8 @@ Read the [architecture](docs/architecture.md),
 
 ## What it does
 
+The following pipeline describes the original studio and CLI.
+
 **1. Address → twin pipeline** (`src/core/`, runs in Node and in the browser)
 
 When VWorld WFS is available, the deployed `/api/agent` can anchor building
@@ -89,12 +129,14 @@ and 45 floors.
 
 ## Quick start
 
+The root page opens the block experiment. For the original address workflow, use **Full address studio** or open the same local URL with `studio.html` appended.
+
 ```bash
 npm ci
 npm run dev     # open the printed URL
 ```
 
-To load the curated Seoul sample, keep the
+In the studio, to load the curated Seoul sample, keep the
 default prompt or enter `317-6 Sadang-dong, Dongjak-gu, Seoul`. The exact
 shortcut `317-6` also selects this sample. Longer numbers such as
 `317-60` and other districts such as `다른동 317-6` get a separate preview.
@@ -140,7 +182,7 @@ usdchecker src/samples/sadang_317_6/omniverse/sadang_317_6.usda
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | local web app (Vite) |
+| `npm run dev` | local block experiment and studio (Vite) |
 | `npm run build` | typecheck + production build |
 | `npm test` | unit tests (Vitest) |
 | `npm run lint` | TypeScript check |
@@ -175,6 +217,7 @@ usdchecker src/samples/sadang_317_6/omniverse/sadang_317_6.usda
 
 ```text
 src/
+  block/             # paired drainage model, worker and 3D / plan views
   core/              # address → twin generation (Node + browser-safe)
   scene/             # terrain (DEM+satellite), buildings (WFS extrude), sky, rain, viewer
   water/             # GPU pipe-model solver, water surface shader, CPU bake (+tests)
@@ -194,6 +237,8 @@ deploy/
 npm run prepare:deploy
 python3 deploy/server.py        # HOST/PORT/OLLAMA_URL/GEMMA_MODEL via env or .env
 ```
+
+Use `studio.html` with this optional backend. The block experiment stays local.
 
 `deploy/server.py` serves the built app and exposes `/api/agent` (Gemma via Ollama, `gemma3:4b` default) plus the VWorld tile proxy. The browser falls back to its local agent whenever the server or model is unavailable.
 
@@ -267,9 +312,7 @@ The USD stage is authored as meter-based, Y-up OpenUSD with `MaterialBindingAPI`
 
 ## Testing & CI
 
-Optional browser-level smoke (no GPU or API keys required; tests the actual built
-Pages app with WebGL intentionally disabled, third-party requests blocked and
-a Sadang → different address → Sadang round trip):
+Run these browser checks on a local static build. They do not require an API key, a GPU or a live model server.
 
 ```bash
 # Terminal 1
@@ -277,16 +320,18 @@ VITE_STATIC_DEMO=1 VITE_BASE_PATH=/address-to-digital-twin-mvp/ npm run build
 VITE_BASE_PATH=/address-to-digital-twin-mvp/ npx vite preview --host 127.0.0.1 --port 4173
 
 # Terminal 2, in an isolated Python environment
-python -m pip install playwright
+python -m pip install playwright==1.58.0
 python -m playwright install chromium --only-shell
+python tests/browser_block.py
 python tests/browser_demo_smoke.py
 python tests/browser_language.py
 ```
 
-The second command runs English/Korean checks with WebGL disabled and
-with software WebGL. It tests a 140 mm/h storm, language changes during
-a running scene, unsubmitted edits, QA language, archive isolation and
-mobile layouts. Both commands block requests to third-party map services.
+The block check exercises both layouts, the difference map, time controls,
+custom inlet placement, all five downloads, input isolation and both languages.
+The two studio checks retain the original fallback and software WebGL coverage,
+including the Sadang → different address → Sadang round trip. External
+services are blocked in all three tests.
 
 Vitest covers the deterministic core: address normalization, offline twin generation, massing, manifest/QA building (incl. XSS escaping), OpenUSD/Omniverse export, and the hydrology bake/solver surfaces. GitHub Actions runs typecheck → tests → build → offline sample smoke on every push/PR.
 

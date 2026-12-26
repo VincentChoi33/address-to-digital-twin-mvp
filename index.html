@@ -1,13 +1,241 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>주소 → 디지털 트윈 · 침수 시뮬레이터</title>
-    <link rel="stylesheet" href="/styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Explore a Seoul city block and test how additional drain inlets change the same simulated storm."
+    />
+    <meta name="theme-color" content="#f6f8fa" />
+    <title>Flood Twin · Seoul</title>
+    <link rel="stylesheet" href="/block/style.css" />
+    <link rel="icon" href="/block/waves.svg" />
   </head>
   <body>
-    <div id="app"></div>
-    <script type="module" src="/src/app/main.ts"></script>
+    <header class="top">
+      <div class="brand"><i data-icon="waves"></i>Flood Twin</div>
+      <button id="search" class="location" aria-haspopup="dialog">
+        <i data-icon="map-pin"></i><span id="address">317-6 Sadang-dong, Seoul</span
+        ><i data-icon="chevron-down"></i>
+      </button>
+      <div class="actions">
+        <button id="method" data-tip="Data &amp; model" data-label="데이터와 모델">
+          <i data-icon="info"></i><span data-ko="데이터와 모델">Data &amp; model</span>
+        </button>
+        <button class="border" id="language">한국어</button>
+        <button class="primary" id="export">
+          <i data-icon="download"></i><span data-ko="내보내기">Export</span>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section class="stage" aria-label="Block model" data-tip="Block model" data-label="건물 모형">
+        <div class="stage-head">
+          <div>
+            <div class="meta" id="context">Saved footprints · Modelled terrain</div>
+            <h1 id="sceneName">Sadang-dong</h1>
+            <output id="mobileStat" aria-live="off"></output>
+          </div>
+          <div class="segment" id="cameras">
+            <button id="three" aria-pressed="true"><i data-icon="box"></i>3D</button>
+            <button id="plan" aria-pressed="false">
+              <i data-icon="map"></i><span data-ko="평면">Plan</span>
+            </button>
+          </div>
+        </div>
+        <div id="viewport" role="group" tabindex="0" aria-describedby="pickHint"></div>
+        <div class="zoom">
+          <button id="plus" data-tip="Zoom in" data-label="확대"><i data-icon="plus"></i></button>
+          <button id="minus" data-tip="Zoom out" data-label="축소"><i data-icon="minus"></i></button>
+          <button id="recenter" data-tip="Reset view" data-label="시점 초기화">
+            <i data-icon="rotate-ccw"></i>
+          </button>
+        </div>
+        <div id="wait" role="status">
+          <span data-ko="두 배수 조건을 계산하는 중">Simulating both layouts</span
+          ><button id="retry" hidden data-ko="다시 시도">Retry</button>
+        </div>
+        <div id="inspect" hidden>
+          <span id="observation" role="status"></span
+          ><button id="dismiss" data-tip="Dismiss" data-label="닫기"><i data-icon="x"></i></button>
+        </div>
+        <div class="legend">
+          <div class="depth">
+            <strong id="depthName" data-ko="수심">Depth</strong><span class="strip"></span
+            ><span class="ticks" id="ticks"><b>0</b><b>10</b><b>20</b><b>30+ cm</b></span>
+          </div>
+          <div id="markers">
+            <span><i class="key base"></i><span data-ko="기본 배수구">Inlet</span></span
+            ><span id="extraKey"><i class="key extra"></i><span data-ko="추가 배수구">Added</span></span>
+          </div>
+        </div>
+        <span id="modeHint" hidden></span>
+      </section>
+      <section class="timeline">
+        <div class="line">
+          <button id="play" class="primary" data-tip="Play storm" data-label="재생">
+            <i data-icon="play"></i>
+          </button>
+          <div class="timer"><output id="clock" for="minute">30:00</output><span id="phase"></span></div>
+          <div class="track">
+            <input
+              type="range"
+              id="minute"
+              min="0"
+              max="60"
+              value="30"
+              step="1"
+              data-tip="Elapsed minutes"
+              data-label="경과 시간"
+            />
+            <div class="timeLabels">
+              <span data-ko="0분">0 min</span><span data-ko="30분 · 강우 종료">30 · rain stops</span
+              ><span data-ko="60분">60 min</span>
+            </div>
+          </div>
+        </div>
+        <div class="caption">
+          <span data-ko="설명용 모의실험입니다. 실제 침수를 예측하지 않습니다."
+            >Illustrative model. Not a flood forecast.</span
+          ><span id="pickHint"></span>
+        </div>
+      </section>
+      <aside>
+        <section class="storm">
+          <div class="line">
+            <label for="rate" data-ko="강우 강도">Rainfall intensity</label
+            ><span class="rate"><output id="intensity" for="rate">140</output> mm/h</span>
+          </div>
+          <input type="range" id="rate" min="0" max="200" value="140" step="10" />
+          <div class="presets">
+            <button data-rate="40"><i data-icon="droplet"></i><span data-ko="40 mm/h">40 mm/h</span></button>
+            <button data-rate="80">
+              <i data-icon="cloud-rain"></i><span data-ko="80 mm/h">80 mm/h</span>
+            </button>
+            <button data-rate="140" aria-pressed="true">
+              <i data-icon="cloud-rain"></i><span data-ko="극한 폭우">Cloudburst</span>
+            </button>
+          </div>
+        </section>
+        <section class="drain">
+          <div class="line">
+            <h2 data-ko="배수구 비교">Compare drainage</h2>
+            <button id="restore" class="text" data-ko="초기화">Reset</button>
+          </div>
+          <div class="segment" id="layouts">
+            <button data-layout="base" aria-pressed="true">
+              <i class="key base"></i><span id="baseLabel">4 inlets</span>
+            </button>
+            <button data-layout="expanded" aria-pressed="false">
+              <i class="key extra"></i><span id="expandedLabel">8 inlets</span>
+            </button>
+            <button data-layout="change" data-ko="차이 보기">Difference</button>
+          </div>
+          <div class="add">
+            <button id="add" class="text">
+              <i data-icon="plus"></i><span data-ko="배수구 추가">Place an inlet</span>
+            </button>
+            <button id="undo" class="text" data-ko="실행 취소" hidden>Undo</button>
+          </div>
+        </section>
+        <section class="results">
+          <p class="meta" id="metricName" data-ko="지표에 남은 물">Surface water</p>
+          <div class="volume"><output id="volume">—</output> m³</div>
+          <p id="difference"></p>
+          <div class="stats">
+            <div><span id="peakLabel" data-ko="최대 수심">Max depth</span><strong id="peak"></strong></div>
+            <div>
+              <span id="areaLabel" data-ko="수심 5cm 이상">Area ≥ 5 cm</span><strong id="area"></strong>
+            </div>
+          </div>
+          <div class="chart-key">
+            <span class="base-line" id="keyBase"></span><span class="added-line" id="keyExtra"></span>
+          </div>
+          <canvas
+            id="chart"
+            role="img"
+            data-tip="Water volume over 60 minutes"
+            data-label="60분 동안의 지표수량"
+          ></canvas>
+          <div class="balance">
+            <span data-ko="누적 강우">Rain in</span><b id="rainIn"></b
+            ><span id="outLabel" data-ko="배수량">Drained</span><b id="rainOut"></b>
+          </div>
+        </section>
+        <footer>
+          <a href="studio.html" id="studio"
+            ><span data-ko="전체 주소 분석 도구">Full address studio</span><i data-icon="arrow-up-right"></i
+          ></a>
+          <a href="https://github.com/VincentChoi33/address-to-digital-twin-mvp"
+            >GitHub<i data-icon="arrow-up-right"></i
+          ></a>
+        </footer>
+      </aside>
+    </main>
+    <dialog id="addressModal">
+      <header>
+        <h2 data-ko="주소로 불러오기">Choose an address</h2>
+        <button data-close data-tip="Close" data-label="닫기"><i data-icon="x"></i></button>
+      </header>
+      <button id="sample">
+        <i data-icon="map-pin"></i
+        ><span
+          ><strong data-ko="서울 동작구 사당동 317-6">317-6 Sadang-dong, Seoul</strong
+          ><small data-ko="저장된 VWorld 건물 윤곽">Saved VWorld footprints</small></span
+        >
+      </button>
+      <form id="addressForm">
+        <label for="query" data-ko="다른 한국 주소로 모형 만들기">Try another Korean address</label>
+        <p
+          data-ko="다른 주소는 실제 위치나 건물을 조회하지 않고 예시 건물을 생성합니다. 입력은 이 탭에서만 처리합니다."
+        >
+          Other addresses generate illustrative buildings. No location lookup runs. Your input stays in this
+          tab.
+        </p>
+        <input
+          id="query"
+          required
+          maxlength="140"
+          autocomplete="off"
+          placeholder="서울 강남구 테헤란로 152"
+        />
+        <button type="submit" class="primary" data-ko="예시 모형 생성">Build illustrative block</button>
+      </form>
+    </dialog>
+    <dialog id="methodModal">
+      <header>
+        <h2 data-ko="데이터와 모델">Data &amp; model</h2>
+        <button data-close data-tip="Close" data-label="닫기"><i data-icon="x"></i></button>
+      </header>
+      <div id="modelNotes"></div>
+    </dialog>
+    <dialog id="downloadModal">
+      <header>
+        <h2 data-ko="내보내기">Export experiment</h2>
+        <button data-close data-tip="Close" data-label="닫기"><i data-icon="x"></i></button>
+      </header>
+      <p id="downloadContext"></p>
+      <div class="downloads">
+        <button data-format="csv">
+          <span data-ko="두 배수 조건의 분당 수치">Both layouts, minute by minute</span><b>CSV</b>
+        </button>
+        <button data-format="json">
+          <span data-ko="배수구 위치와 모델 설정">Inlet positions and model settings</span><b>JSON</b>
+        </button>
+        <button data-format="twin"><span data-ko="원본 건물 윤곽">Source geometry</span><b>JSON</b></button>
+        <button data-format="manifest">
+          <span data-ko="주소와 건물 출처">Address and geometry sources</span><b>JSON</b>
+        </button>
+        <button data-format="qa">
+          <span data-ko="주소 자료 품질 보고서">Address data quality report</span><b>HTML</b>
+        </button>
+      </div>
+      <p data-ko="모의실험 결과는 설명용입니다. 원본 파일에는 입력 주소가 포함될 수 있습니다.">
+        The simulation is illustrative. Source files may include your address input.
+      </p>
+    </dialog>
+    <noscript>This local storm comparison requires JavaScript.</noscript>
+    <script type="module" src="/src/block/main.ts"></script>
   </body>
 </html>

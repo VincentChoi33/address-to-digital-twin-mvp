@@ -284,6 +284,7 @@ function missionSteps(): string {
 
 export function refreshLabels(app: HTMLElement, controls: UiControls): void {
   updateLabels(app);
+  app.querySelector<HTMLAnchorElement>("a.eyebrow")!.href = "./?lang=" + t("ko", "en");
   controls.languageToggle.textContent = t("EN", "한국어");
   controls.languageToggle.setAttribute("aria-label", t("Switch to English", "한국어로 전환"));
   controls.promptInput.placeholder = t("예: 서울 강남구 테헤란로 152", "Try 317-6 for the Seoul sample");
@@ -306,7 +307,7 @@ export function createUi(app: HTMLElement, twin: TwinProject, manifest: SourceMa
       <header class="command-bar">
         <div class="brand-lockup">
           <div class="brand-row">
-            <span class="eyebrow" data-en="Seoul · Interactive demo">서울 · 인터랙티브 데모</span>
+            <a class="eyebrow" href="./" data-en="← Flood Twin">← 침수 트윈</a>
             <button type="button" id="languageToggle" aria-label="Switch to English">EN</button>
           </div>
           <h1 data-en="Seoul flood preview">주소 기반 침수 리스크 트윈</h1>
