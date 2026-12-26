@@ -21,7 +21,7 @@ def main():
             args=["--disable-webgl"], headless=True,
             executable_path=os.environ.get("DEMO_BROWSER_EXECUTABLE")
         )
-        page = browser.new_page(viewport={"width": 1360, "height": 900})
+        page = browser.new_page(locale="ko-KR", viewport={"width": 1360, "height": 900})
         # Prove the fallback works without third-party map services.
         page.route("**/*", lambda route: route.continue_()
                    if urlsplit(route.request.url).netloc in ("", ORIGIN) else route.abort())
