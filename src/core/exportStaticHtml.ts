@@ -272,7 +272,7 @@ export function generateStaticPreviewHtml(twin: TwinProject, manifest: SourceMan
       app.appendChild(el);
       labels.push({ el, position: position.clone() });
     }
-    makeLabel(twin.addresses.building_name_candidate + ' / 사당동 317-6', new THREE.Vector3(0, 23.5, 0));
+    makeLabel(twin.addresses.building_name_candidate + ' / ' + twin.addresses.parcel_address, new THREE.Vector3(0, 23.5, 0));
 
     function updateLabels() {
       const offset = targetRoot.position;

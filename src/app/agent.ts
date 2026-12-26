@@ -1,3 +1,4 @@
+import { isSadangSample } from "../core/address";
 import { buildPreviewTwin } from "../core/previewTwin";
 import type { SourceManifest, TwinProject } from "../types/twin";
 
@@ -35,12 +36,7 @@ export interface AgentRun {
   manifest?: SourceManifest;
 }
 
-const SADANG_PATTERNS = [/사당동\s*317-?6/, /317-6/, /사당로20가길\s*39/, /행복이가득한집/];
 const DEFAULT_QUERY = "사당동 317-6번지 디지털 트윈 만들어줘";
-
-function looksLikeSadang(query: string): boolean {
-  return SADANG_PATTERNS.some((pattern) => pattern.test(query));
-}
 
 function inferIntent(query: string): AgentRun["intent"] {
   return /공식|정밀|측량|법적|pnu|건축물대장|필지|실측/i.test(query) ? "official_required" : "preview";
@@ -64,7 +60,7 @@ export function runLocalAddressAgent(
   sampleManifest: SourceManifest
 ): AgentRun {
   const cleanQuery = query.trim() || DEFAULT_QUERY;
-  const isSadang = looksLikeSadang(cleanQuery);
+  const isSadang = isSadangSample(cleanQuery);
   const intent = inferIntent(cleanQuery);
 
   const { twin, manifest } = isSadang

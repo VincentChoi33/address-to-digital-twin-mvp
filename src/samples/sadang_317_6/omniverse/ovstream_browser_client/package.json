@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
+    "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
     "probe:first-frame": "node scripts/probe-first-frame.mjs",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview --host 127.0.0.1"
   },
   "dependencies": {
     "@nvidia/ov-web-rtc": "^6.4.4"
@@ -15,6 +15,6 @@
   "devDependencies": {
     "playwright": "^1.60.0",
     "typescript": "^5.9.3",
-    "vite": "^8.1.5"
+    "vite": "^8.1.7"
   }
 }

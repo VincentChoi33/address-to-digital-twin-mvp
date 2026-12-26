@@ -33,7 +33,7 @@ Content Agents services are available in every environment.
 
 | Validation surface | Current evidence |
 | --- | --- |
-| Unit tests | 78 deterministic tests |
+| Unit tests | Run `npm test` for the current Vitest count |
 | TypeScript and production build | CI-gated |
 | Offline golden sample | Reproducible without API keys |
 | OpenUSD package | Locally generated and contract-validated |
@@ -89,8 +89,9 @@ npm run dev     # open the printed URL
 ```
 
 The interface is in Korean. To load the curated Seoul sample, keep the
-default prompt or enter `317-6 Sadang-dong, Dongjak-gu, Seoul`. The parcel
-number `317-6` identifies this sample.
+default prompt or enter `317-6 Sadang-dong, Dongjak-gu, Seoul`. The exact
+shortcut `317-6` also selects this sample. Longer numbers such as
+`317-60` and other districts such as `다른동 317-6` get a separate preview.
 
 Select the **140 mm/h** cloudburst preset. Watch where water pools on
 low-lying streets and check whether the drains reach capacity or water
