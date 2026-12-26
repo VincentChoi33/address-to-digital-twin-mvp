@@ -18,6 +18,18 @@ export function cleanAddressQuery(rawQuery: string): string {
     .trim();
 }
 
+/** Recognize the documented sample without treating a parcel substring as a location. */
+export function isSadangSample(rawQuery: string): boolean {
+  const query = cleanAddressQuery(rawQuery.normalize("NFC"));
+  return (
+    /^317-6(?:번지)?$/.test(query) ||
+    /(?:^|\s)사당동\s*317-6(?:번지)?(?=$|[\s,.])/.test(query) ||
+    /^317-6\s+Sadang-dong\b/i.test(query) ||
+    /(?:^|\s)사당로20가길\s*39(?=$|[\s,.])/.test(query) ||
+    /^행복이가득한집(?:\s+보여줘)?$/.test(query)
+  );
+}
+
 export function normalizeAddressCandidates(rawQuery: string): AddressCandidate[] {
   const cleaned = cleanAddressQuery(rawQuery).replace(/번지/gi, " ").replace(/\s+/g, " ").trim();
 
@@ -25,10 +37,7 @@ export function normalizeAddressCandidates(rawQuery: string): AddressCandidate[]
     { label: cleaned || SADANG_FALLBACK.parcelAddress, type: "raw" }
   ];
 
-  const mentionsSadangParcel = /사당동\s*317-?6|317-6/.test(rawQuery);
-  const mentionsSadangRoad = /사당로20가길\s*39/.test(rawQuery);
-
-  if (mentionsSadangParcel || mentionsSadangRoad) {
+  if (isSadangSample(rawQuery)) {
     candidates.push(
       { label: SADANG_FALLBACK.parcelAddress, type: "parcel" },
       { label: SADANG_FALLBACK.roadAddress, type: "road" },
@@ -54,7 +63,7 @@ export function hashQuery(rawQuery: string): number {
 }
 
 export function fallbackCoordinate(rawQuery: string): { lat: number; lon: number; note: string } {
-  if (/사당동\s*317-?6|317-6|사당로20가길\s*39/.test(rawQuery)) {
+  if (isSadangSample(rawQuery)) {
     return {
       lat: SADANG_FALLBACK.lat,
       lon: SADANG_FALLBACK.lon,
