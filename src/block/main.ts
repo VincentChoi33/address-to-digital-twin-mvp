@@ -56,7 +56,8 @@ let twin: TwinProject,
 let custom: number[] = [],
   saved = true,
   active: keyof Pair | "change" = "base",
-  angle: "plan" | "three" = "three";
+  angle: "plan" | "three" = "plan";
+let wantThree = true;
 let view: Display | undefined,
   renderId = 0,
   worker: Worker | undefined,
@@ -140,7 +141,8 @@ function labels() {
     .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.layout === active)));
   ui("three").setAttribute("aria-pressed", String(angle === "three"));
   ui("plan").setAttribute("aria-pressed", String(angle === "plan"));
-  ui("three").disabled = unavailable;
+  ui("three").disabled = unavailable || !pair;
+  ui("plan").disabled = !pair;
   $("extraKey").hidden = active === "base";
   el("address", saved ? t("서울 동작구 사당동 317-6", "317-6 Sadang-dong, Seoul") : twin.input.raw_query);
   el("sceneName", saved ? t("사당동", "Sadang-dong") : t("예시 건물 모형", "Illustrative block"));
@@ -306,34 +308,58 @@ function update() {
   if (pointer) report(pointer);
 }
 
+// A first plan frame depends only on the numerical worker. Keep the plan on
+// screen until a WebGL renderer can take over. User input cancels stale work.
 async function switchView(next: "three" | "plan") {
   const serial = ++renderId;
-  view?.destroy();
-  view = undefined;
-  angle = next;
+  wantThree = next === "three" && !unavailable;
+  if (!pair) return;
   hide();
-  if (next === "three" && !unavailable) {
+  host.setAttribute("aria-busy", "true");
+  if (wantThree) {
     try {
       const { blockView } = await import("./model");
       if (serial !== renderId) return;
+      const previous = view;
       view = blockView(host, grid, pick, () => {
         if (serial === renderId) {
           unavailable = true;
           void switchView("plan");
         }
       });
+      previous?.destroy();
+      angle = "three";
     } catch {
       if (serial !== renderId) return;
       unavailable = true;
+      wantThree = false;
     }
   }
-  if (!view) {
+  if (!wantThree && (angle !== "plan" || !view || host.querySelectorAll("canvas").length !== 1)) {
+    view?.destroy();
     host.replaceChildren();
-    angle = "plan";
     view = planView(host, grid, pick);
+    angle = "plan";
   }
   labels();
   update();
+  if (angle === "plan") host.setAttribute("aria-busy", "false");
+}
+function showFirstFrame() {
+  angle = "plan";
+  view = planView(host, grid, pick);
+  labels();
+  update();
+  if (!wantThree || unavailable) {
+    host.setAttribute("aria-busy", "false");
+    return;
+  }
+  const serial = renderId;
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      if (serial === renderId && wantThree && pair) void switchView("three");
+    }),
+  );
 }
 function pending(busy: boolean) {
   $("wait").hidden = !busy;
@@ -364,7 +390,7 @@ function solve(wait = 0) {
     );
     $("retry").hidden = false;
   };
-  delay = window.setTimeout(() => {
+  const begin = () => {
     if (key !== requestId) return;
     try {
       worker = new Worker(new URL("./solve.worker.ts", import.meta.url), { type: "module" });
@@ -372,9 +398,15 @@ function solve(wait = 0) {
         if (key !== requestId) return;
         pair = e.data;
         worker?.terminate();
+        if (!view) showFirstFrame();
+        else {
+          labels();
+          update();
+          if (angle === "plan" && wantThree && !unavailable) void switchView("three");
+        }
         pending(false);
+        // Re-apply inlet limits after the busy controls are released.
         labels();
-        update();
       };
       worker.onerror = failure;
       worker.onmessageerror = failure;
@@ -382,7 +414,9 @@ function solve(wait = 0) {
     } catch {
       failure();
     }
-  }, wait);
+  };
+  if (wait) delay = window.setTimeout(begin, wait);
+  else begin();
 }
 function load(input: string) {
   saved = !input.trim() || isSadangSample(input);
@@ -390,6 +424,11 @@ function load(input: string) {
     twin = sadang as unknown as TwinProject;
     manifest = sources as unknown as SourceManifest;
   } else ({ twin, manifest } = buildPreviewTwin(input.trim()));
+  renderId++;
+  view?.destroy();
+  view = undefined;
+  host.replaceChildren();
+  host.setAttribute("aria-busy", "true");
   grid = layout(twin);
   active = "base";
   placing = false;
@@ -398,7 +437,6 @@ function load(input: string) {
   initialPlay = true;
   pair = null;
   localize();
-  void switchView(angle);
   solve();
 }
 function notes() {
@@ -538,7 +576,7 @@ on("three", () => {
   if (angle !== "three") void switchView("three");
 });
 on("plan", () => {
-  if (angle !== "plan") void switchView("plan");
+  if (angle !== "plan" || wantThree) void switchView("plan");
 });
 on("plus", () => view?.zoom(1.22));
 on("minus", () => view?.zoom(1 / 1.22));

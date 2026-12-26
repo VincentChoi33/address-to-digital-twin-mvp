@@ -273,6 +273,7 @@ export function blockView(host: HTMLElement, grid: Domain, pick: Pick, onLost: (
     if (disposed) return;
     dirty = false;
     gl.render(scene, camera);
+    host.setAttribute("aria-busy", "false");
     const p = labelPos.copy(roofPoint).project(camera);
     tag.style.left = (1 + p.x) * 50 + "%";
     tag.style.top = (1 - p.y) * 50 + "%";

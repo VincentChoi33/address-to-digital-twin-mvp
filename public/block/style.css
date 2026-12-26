@@ -1123,6 +1123,7 @@ dialog .primary {
   justify-content: flex-start;
 }
 #layouts button {
+  transition: none;
   flex: auto;
   white-space: nowrap;
   padding: 5px 7px;

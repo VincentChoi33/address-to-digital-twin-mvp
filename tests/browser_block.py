@@ -73,6 +73,11 @@ def exercise(browser, width, height, webgl, language):
 
     page.goto(URL + "?lang=" + language)
     ready()
+    # Numerical results retain their original readiness check. Separately
+    # require a rendered scene after software WebGL finishes its cold start.
+    page.wait_for_selector(
+        '#viewport[aria-busy="false"]', state="visible", timeout=30000
+    )
     expect(loc("html")).to_have_attribute("lang", language)
     if language == "ko":
         fits()
@@ -189,6 +194,9 @@ def exercise(browser, width, height, webgl, language):
     close()
     if webgl:
         click("#three")
+        page.wait_for_selector(
+            '#viewport[aria-busy="false"]', state="visible", timeout=30000
+        )
         expect(loc(".roof-tag")).to_have_text("317-6")
     assert not error, error
     print(

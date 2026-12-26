@@ -101,7 +101,7 @@ export function paintWater(
 export function layer(width: number) {
   const c = document.createElement("canvas");
   c.width = c.height = width;
-  return c.getContext("2d")!;
+  return c.getContext("2d", { willReadFrequently: true })!;
 }
 export function ring(c: CanvasRenderingContext2D, points: LocalPoint[]) {
   c.beginPath();

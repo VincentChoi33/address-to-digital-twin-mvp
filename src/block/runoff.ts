@@ -82,9 +82,16 @@ export function layout(twin: TwinProject): Domain {
   for (const feature of twin.buildings) {
     if (feature.footprint.length < 3 || feature.footprint.some((p) => pointIndex(p.x, p.z) < 0)) continue;
     const ids: number[] = [];
-    cells.forEach((p, i) => {
-      if (inside(p, feature.footprint)) ids.push(i);
-    });
+    const xs = feature.footprint.map((p) => p.x + N / 2);
+    const zs = feature.footprint.map((p) => p.z + N / 2);
+    const lastX = Math.ceil(Math.max(...xs)),
+      lastZ = Math.ceil(Math.max(...zs));
+    for (let row = Math.floor(Math.min(...zs)); row < lastZ; row++) {
+      for (let col = Math.floor(Math.min(...xs)); col < lastX; col++) {
+        const i = row * N + col;
+        if (inside(cells[i], feature.footprint)) ids.push(i);
+      }
+    }
     if (!ids.length || ids.filter((i) => blocked[i]).length / ids.length >= 0.6) continue;
     ids.forEach((i) => {
       blocked[i] = 1;
