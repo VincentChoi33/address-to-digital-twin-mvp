@@ -3,6 +3,20 @@
 [![CI](https://github.com/VincentChoi33/address-to-digital-twin-mvp/actions/workflows/ci.yml/badge.svg)](https://github.com/VincentChoi33/address-to-digital-twin-mvp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
+**[Open the live GitHub Pages demo](https://vincentchoi33.github.io/address-to-digital-twin-mvp/).** No account or API key required.
+
+1. Keep the default Sadang sample (or enter `317-6 Sadang-dong, Dongjak-gu, Seoul`).
+2. On a WebGL-capable browser, press **극한폭우 140mm/h** to select the cloudburst. The current address's Three.js scene and simulated water statistics update locally.
+3. Download **source_manifest.json** and **qa_report.html** under **검토 산출물** to inspect the data provenance and preview limitations.
+
+The static Pages demo never sends address prompts to the server-side agent. If
+WebGL is unavailable, the analysis/export flow still works, but simulation
+controls and computed metrics are unavailable. The archived June 2026 NVIDIA
+images and acceptance evidence describe the committed Sadang sample, not the
+current address or rainfall scenario; live GPU streaming requires a separately
+configured backend. This illustrative flood preview is **not** a predictive
+flood-risk assessment or a decision-grade model.
+
 Type a Korean address and generate a provenance-aware 3D preview twin with
 terrain, buildings, roads, a browser flood simulation, QA artifacts, and an
 optional OpenUSD/NVIDIA handoff package. TypeScript + Three.js + Vite.
@@ -19,7 +33,7 @@ Content Agents services are available in every environment.
 
 | Validation surface | Current evidence |
 | --- | --- |
-| Unit tests | 74 deterministic tests |
+| Unit tests | 78 deterministic tests |
 | TypeScript and production build | CI-gated |
 | Offline golden sample | Reproducible without API keys |
 | OpenUSD package | Locally generated and contract-validated |
@@ -234,7 +248,7 @@ src/samples/sadang_317_6/omniverse/
   README.md
 ```
 
-The USD stage is authored as meter-based, Y-up OpenUSD with `MaterialBindingAPI`, `UsdPreviewSurface` materials, a USD `PhysicsScene`, conservative `PhysicsCollisionAPI` static colliders for terrain/buildings/roads/parcel geometry, `PhysicsMassAPI` building rigid bodies, official building meshes, road ribbons, parcel boundary, terrain reference, and flood-water reference layer. The ovrtx wrapper sublayers that source stage and adds NVIDIA viewer-owned Camera → RenderProduct → RenderVar → RenderSettings wiring. Remote `train1` evidence under [`docs/evidence/`](docs/evidence/) proves GPU/Docker/NVIDIA Container Toolkit/OpenUSD Python/Python ovrtx/Python ovstream/package-validation gates, a real 1280×720 ovrtx LdrColor first frame, ovrtx→ovstream server readiness (`/healthz` 503→200 after BGRA CUDA conversion), an actual browser `@nvidia/ov-web-rtc` Direct video first frame (`videoWidth=1280`, `videoHeight=720`, `readyState=4`), a passed NVIDIA Warp/CUDA shallow-water smoke (`max_depth_m=0.1577`, `flooded_area_m2_gt_10cm=147019.7`), and a read-only Content Agents deployment audit plus concrete deploy-plan showing GPU/Docker/Compose/NVIDIA Container Toolkit/upstream checkout/ports are ready on `train1`; the official Material/Physics stacks are remapped to `8100/8200` for simultaneous same-host deployment. [`docs/evidence/nvidia-only-acceptance-sadang-2026-06-13.md`](docs/evidence/nvidia-only-acceptance-sadang-2026-06-13.md) is the single acceptance certificate, and [`docs/evidence/nvidia-finish-sadang-2026-06-13.md`](docs/evidence/nvidia-finish-sadang-2026-06-13.md) is the one-shot finalizer report. OpenUSD, no-WebGL NVIDIA viewer contract, ovrtx, ovstream, Warp, and SimReady are passed; Content Agents deploy/runtime remain blocked. Remaining NVIDIA-only gate: provide healthy Content Agents Material/Physics endpoints, or provide `NVIDIA_API_KEY` and run `npm run nvidia:finish` on the GPU host to deploy missing Content Agents services, run material/physics assignment, rerun SimReady, and rerun acceptance. From the local Mac, `npm run nvidia:key:register-and-finish -- --host train1` prompts for the key without echoing it, stores it as `~/.secrets/nvidia_api_key` on `train1`, performs the same finish chain over SSH, builds Content Agents with host-network DNS for apt/pip, and copies the evidence back.
+The USD stage is authored as meter-based, Y-up OpenUSD with `MaterialBindingAPI`, `UsdPreviewSurface` materials, a USD `PhysicsScene`, conservative `PhysicsCollisionAPI` static colliders for terrain/buildings/roads/parcel geometry, `PhysicsMassAPI` building rigid bodies, official building meshes, road ribbons, parcel boundary, terrain reference, and flood-water reference layer. The ovrtx wrapper sublayers that source stage and adds NVIDIA viewer-owned Camera → RenderProduct → RenderVar → RenderSettings wiring. Remote `train1` evidence under [`docs/evidence/`](docs/evidence/) proves GPU/Docker/NVIDIA Container Toolkit/OpenUSD Python/Python ovrtx/Python ovstream/package-validation gates, a real 1280×720 ovrtx LdrColor first frame, ovrtx→ovstream server readiness (`/healthz` 503→200 after BGRA CUDA conversion), an actual browser `@nvidia/ov-web-rtc` Direct video first frame (`videoWidth=1280`, `videoHeight=720`, `readyState=4`), a passed NVIDIA Warp/CUDA shallow-water smoke (`max_depth_m=0.1577`, `flooded_area_m2_gt_10cm=147019.7`), and a read-only Content Agents deployment audit plus concrete deploy-plan showing GPU/Docker/Compose/NVIDIA Container Toolkit/upstream checkout/ports are ready on `train1`; the official Material/Physics stacks are remapped to `8100/8200` for simultaneous same-host deployment. [`docs/evidence/nvidia-only-acceptance-sadang-2026-06-13.md`](docs/evidence/nvidia-only-acceptance-sadang-2026-06-13.md) is the single acceptance certificate, and [`docs/evidence/nvidia-finish-sadang-2026-06-13.md`](docs/evidence/nvidia-finish-sadang-2026-06-13.md) is the one-shot finalizer report. The archived acceptance report records the gates passed for that Sadang snapshot, including OpenUSD, no-WebGL NVIDIA viewer contract, ovrtx, ovstream, Warp, SimReady and Content Agents. Current remote availability is not verified by the public demo. For a new runtime deployment: provide healthy Content Agents Material/Physics endpoints, or provide `NVIDIA_API_KEY` and run `npm run nvidia:finish` on the GPU host to deploy missing Content Agents services, run material/physics assignment, rerun SimReady, and rerun acceptance. From the local Mac, `npm run nvidia:key:register-and-finish -- --host train1` prompts for the key without echoing it, stores it as `~/.secrets/nvidia_api_key` on `train1`, performs the same finish chain over SSH, builds Content Agents with host-network DNS for apt/pip, and copies the evidence back.
 
 ## Data source policy
 
@@ -245,6 +259,21 @@ The USD stage is authored as meter-based, Y-up OpenUSD with `MaterialBindingAPI`
 - Overture Maps remains a future connector placeholder (no dataset downloads).
 
 ## Testing & CI
+
+Optional browser-level smoke (no GPU or API keys required; tests the actual built
+Pages app with WebGL intentionally disabled, third-party requests blocked and
+a Sadang → different address → Sadang round trip):
+
+```bash
+# Terminal 1
+VITE_STATIC_DEMO=1 VITE_BASE_PATH=/address-to-digital-twin-mvp/ npm run build
+VITE_BASE_PATH=/address-to-digital-twin-mvp/ npx vite preview --host 127.0.0.1 --port 4173
+
+# Terminal 2, in an isolated Python environment
+python -m pip install playwright
+python -m playwright install chromium --only-shell
+python tests/browser_demo_smoke.py
+```
 
 Vitest covers the deterministic core: address normalization, offline twin generation, massing, manifest/QA building (incl. XSS escaping), OpenUSD/Omniverse export, and the hydrology bake/solver surfaces. GitHub Actions runs typecheck → tests → build → offline sample smoke on every push/PR.
 

@@ -8,6 +8,7 @@ import { generateQaReport } from "../core/qa";
 import { escapeHtml } from "../lib/html";
 import { exportTwinToOmniversePackage } from "../nvidia/usd";
 import { getNvidiaVisualArtifacts } from "./nvidiaEvidence";
+import { getNvidiaLiveUrl, hasArchivedSadangEvidence } from "./demoState";
 import { BASEMAP_ATTRIBUTION, resolveBasemapMode } from "../render/basemap";
 import { SoundSynth } from "../render/sound";
 import { CityViewer, WebGLUnavailableError } from "../scene/viewer";
@@ -31,6 +32,7 @@ if (!app) throw new Error("Missing #app root");
 const initialTwin = sadangTwin as unknown as TwinProject;
 const initialManifest = sadangManifest as unknown as SourceManifest;
 const controls = createUi(app, initialTwin, initialManifest);
+const staticDemo = import.meta.env.VITE_STATIC_DEMO === "1";
 
 const basemapMode = resolveBasemapMode(
   import.meta.env.VITE_BASEMAP_MODE,
@@ -87,6 +89,15 @@ try {
     controls.webglFallback.hidden = false;
     controls.warningBanner.textContent =
       "WebGL 미지원 환경: 3D 미리보기 없이 주소 분석과 산출물 생성만 동작합니다.";
+    controls.scenarioNarrative.textContent = "WebGL 미지원: 강우 시뮬레이션을 실행할 수 없습니다. 주소 분석과 산출물 다운로드는 가능합니다.";
+    controls.rainLabel.textContent = "시뮬레이션 미실행";
+    controls.riskLevel.textContent = "미실행";
+    controls.riskReason.textContent = "WebGL을 지원하는 브라우저에서 실행해야 침수 통계를 계산할 수 있습니다.";
+    controls.inspectTitle.textContent = "3D 지점 검사 미지원";
+    for (const control of [controls.rainSlider, ...controls.scenarioButtons, controls.dryButton,
+      controls.orbitButton, controls.topButton, controls.buildingsButton, controls.shadowButton]) {
+      control.disabled = true;
+    }
     addLog("WebGL 컨텍스트 생성 실패 — 3D 없이 콘솔 모드로 동작합니다.", "danger");
   } else {
     throw error;
@@ -102,9 +113,9 @@ function rebuildArtifactLinks(): void {
   const makeBlobLink = (label: string, kind: string, content: string, mime: string, filename: string): string => {
     const url = URL.createObjectURL(new Blob([content], { type: mime }));
     blobUrls.push(url);
-    return `<a class="output-link ${kind}" href="${url}" download="${filename}">${escapeHtml(label)}</a>`;
+    return `<a class="output-link ${kind}" href="${url}" download="${escapeHtml(filename)}">${escapeHtml(label)}</a>`;
   };
-  controls.agentOutputs.innerHTML = [
+  const currentLinks = [
     makeBlobLink("twin.json", "data", JSON.stringify(twin, null, 2), "application/json", `${twin.project_id}_twin.json`),
     makeBlobLink("source_manifest.json", "manifest", JSON.stringify(manifest, null, 2), "application/json", `${twin.project_id}_manifest.json`),
     makeBlobLink("qa_report.html", "qa", generateQaReport(twin, manifest), "text/html", `${twin.project_id}_qa.html`),
@@ -122,18 +133,24 @@ function rebuildArtifactLinks(): void {
       JSON.stringify(omniverse.simreadyReport, null, 2),
       "application/json",
       `${twin.project_id}_simready_minimum_report.json`
-    ),
-    makeBlobLink(
-      "nvidia_acceptance.json",
-      "nvidia",
-      JSON.stringify(nvidiaAcceptanceReport, null, 2),
-      "application/json",
-      `${twin.project_id}_nvidia_acceptance.json`
-    ),
-    makeBlobLink("ovrtx_viewer.usda", "nvidia", ovrtxViewerUsda, "model/vnd.usda", `${twin.project_id}_ovrtx_viewer.usda`),
-    makeBlobLink("content_agents_material.usd", "nvidia", materializedUsd, "model/vnd.usd", `${twin.project_id}_content_agents_material.usd`),
-    makeBlobLink("content_agents_physics.usd", "nvidia", physicsUsd, "model/vnd.usd", `${twin.project_id}_content_agents_physics.usd`)
-  ].join("");
+    )
+  ];
+  // Never re-label the fixed historical Sadang artifacts with a different project's ID.
+  if (hasArchivedSadangEvidence(twin, manifest, initialTwin, initialManifest)) {
+    currentLinks.push(
+      makeBlobLink(
+        "nvidia_acceptance.json (사당 보관 증거)",
+        "nvidia",
+        JSON.stringify(nvidiaAcceptanceReport, null, 2),
+        "application/json",
+        "sadang_317_6_nvidia_acceptance.json"
+      ),
+      makeBlobLink("ovrtx_viewer.usda (사당 보관 증거)", "nvidia", ovrtxViewerUsda, "model/vnd.usda", "sadang_317_6_ovrtx_viewer.usda"),
+      makeBlobLink("content_agents_material.usd (사당 보관 증거)", "nvidia", materializedUsd, "model/vnd.usd", "sadang_317_6_content_agents_material.usd"),
+      makeBlobLink("content_agents_physics.usd (사당 보관 증거)", "nvidia", physicsUsd, "model/vnd.usd", "sadang_317_6_content_agents_physics.usd")
+    );
+  }
+  controls.agentOutputs.innerHTML = currentLinks.join("");
 }
 
 // ---------------------------------------------------------------- project loading
@@ -149,10 +166,12 @@ function updateProjectUi(): void {
   controls.readinessPill.textContent = `${readiness.label} · ${readiness.score}`;
   controls.readinessPill.className = `readiness-pill ${readiness.tone}`;
   controls.readinessDetail.textContent = readiness.detail;
-  controls.sourceStatus.textContent = geocodingStatusKo(manifest.geocoding.provider);
+  controls.sourceStatus.textContent = hasArchivedSadangEvidence(twin, manifest, initialTwin, initialManifest)
+    ? "공간 데이터: 사당 보관 샘플 (VWorld)"
+    : geocodingStatusKo(manifest.geocoding.provider);
   controls.sourceStatus.className = `status-pill ${manifest.geocoding.provider}`;
   controls.layerRows.innerHTML = layerRows(manifest);
-  controls.warningBanner.textContent = twin.viewer.warning;
+  controls.warningBanner.textContent = viewer ? twin.viewer.warning : "WebGL 미지원: 주소 분석과 산출물 생성만 동작합니다.";
 }
 
 async function loadProject(nextTwin: TwinProject, nextManifest: SourceManifest): Promise<void> {
@@ -161,6 +180,13 @@ async function loadProject(nextTwin: TwinProject, nextManifest: SourceManifest):
   applyScenario("clear");
   updateProjectUi();
   rebuildArtifactLinks();
+  if (!viewer && hasArchivedSadangEvidence(twin, manifest, initialTwin, initialManifest)) {
+    showNvidiaVisual("fused", false);
+  } else {
+    controls.nvidiaResultViewer.hidden = true;
+    hideNvidiaLiveFrame();
+    for (const button of controls.nvidiaVisualButtons) button.classList.remove("active");
+  }
   const officialCount = twin.buildings.filter((b) => b.source_type === "official").length;
   addLog(
     `트윈 로드: ${twin.addresses.parcel_address} — 건물 ${twin.buildings.length}동 (공식 ${officialCount}) · 도로 ${twin.roads.length}본`,
@@ -222,14 +248,17 @@ async function runPrompt(): Promise<void> {
   const localRun = runLocalAddressAgent(controls.promptInput.value, initialTwin, initialManifest);
   let run = localRun;
   try {
-    const response = await fetch("/api/agent", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query: controls.promptInput.value, project_id: twin.project_id })
-    });
-    if (response.ok) {
-      const serverRun = (await response.json()) as AgentRun;
-      if (serverRun.twin && serverRun.manifest) run = serverRun;
+    // GitHub Pages has no agent API; keep queries entirely in the browser.
+    if (!staticDemo) {
+      const response = await fetch("/api/agent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: controls.promptInput.value, project_id: twin.project_id })
+      });
+      if (response.ok) {
+        const serverRun = (await response.json()) as AgentRun;
+        if (serverRun.twin && serverRun.manifest) run = serverRun;
+      }
     }
   } catch {
     run = localRun; // dev/offline: deterministic local agent
@@ -252,6 +281,7 @@ function setRain(mmPerHour: number): void {
 }
 
 function applyScenario(id: string): void {
+  if (!viewer) return;
   syncScenarioButtons(id);
   capacityMultiplier = 1;
   scenarioDrainScale = 1;
@@ -286,45 +316,29 @@ function applyScenario(id: string): void {
 
 const nvidiaVisualArtifacts = getNvidiaVisualArtifacts();
 
-function nvidiaLiveViewerUrl(): string {
-  const params = new URLSearchParams(window.location.search);
-  const viewerHost =
-    params.get("nvidiaViewerHost") ||
-    import.meta.env.VITE_NVIDIA_VIEWER_HOST ||
-    window.location.hostname ||
-    "localhost";
-  const viewerPort = params.get("nvidiaViewerPort") || import.meta.env.VITE_NVIDIA_VIEWER_PORT || "5191";
-  const streamServer = params.get("nvidiaServer") || import.meta.env.VITE_NVIDIA_STREAM_SERVER || window.location.hostname || "127.0.0.1";
-  const signalingPort = params.get("nvidiaSignalingPort") || import.meta.env.VITE_NVIDIA_SIGNALING_PORT || "49100";
-  const streamPort = params.get("nvidiaStreamPort") || import.meta.env.VITE_NVIDIA_STREAM_PORT || "49101";
-  const healthPort = params.get("nvidiaHealthPort") || import.meta.env.VITE_NVIDIA_HEALTH_PORT || "18081";
-  const url = new URL(`${window.location.protocol}//${viewerHost}:${viewerPort}/`);
-  url.searchParams.set("server", streamServer);
-  url.searchParams.set("signalingport", signalingPort);
-  url.searchParams.set("streamport", streamPort);
-  url.searchParams.set("healthport", healthPort);
-  url.searchParams.set("autoconnect", "1");
-  return url.toString();
-}
-
-function syncNvidiaLiveLink(): string {
-  const url = nvidiaLiveViewerUrl();
-  controls.nvidiaLiveOpenLink.href = url;
+function syncNvidiaLiveLink(): string | null {
+  const url = getNvidiaLiveUrl(window.location, import.meta.env, staticDemo);
+  controls.nvidiaLiveButton.hidden = !url;
+  controls.nvidiaLiveOpenLink.hidden = !url;
+  if (url) controls.nvidiaLiveOpenLink.href = url;
+  else controls.nvidiaLiveOpenLink.removeAttribute("href");
   return url;
 }
 
 function hideNvidiaLiveFrame(): void {
   controls.nvidiaLiveFrame.hidden = true;
+  if (controls.nvidiaLiveFrame.hasAttribute("src")) controls.nvidiaLiveFrame.removeAttribute("src");
   controls.nvidiaStaticFrame.hidden = false;
   controls.nvidiaLiveButton.classList.remove("active");
 }
 
 function showNvidiaLiveFrame(): void {
   const url = syncNvidiaLiveLink();
+  if (!url) return;
   controls.nvidiaResultViewer.hidden = false;
   controls.nvidiaResultProduct.textContent = "NVIDIA ovstream + ovrtx live";
   controls.nvidiaResultTitle.textContent = "Live interactive NVIDIA stream";
-  controls.nvidiaResultStatus.textContent = "LIVE WEBRTC";
+  controls.nvidiaResultStatus.textContent = "STREAM REQUESTED";
   controls.nvidiaResultLayerNote.textContent = "@nvidia/ov-web-rtc controls → ovstream server callbacks → ovrtx camera write_attribute → RTX frame stream";
   controls.nvidiaResultCaption.textContent = "GPU 서버(train1)의 ovrtx 렌더러가 USD 카메라를 직접 바꾸고 ovstream WebRTC로 프레임을 보냅니다. 버튼/키/드래그/휠 입력은 NVIDIA data channel/native input으로 서버에 전달됩니다.";
   controls.nvidiaResultEvidence.textContent = "필요 서버: train1 scripts/nvidia_ovstream_interactive_server.py + local nvidia-viewer dev server(:5191).";
@@ -343,7 +357,7 @@ function showNvidiaVisual(id: string, log = true): void {
   controls.nvidiaResultViewer.hidden = false;
   controls.nvidiaResultTitle.textContent = artifact.title;
   controls.nvidiaResultProduct.textContent = artifact.product;
-  controls.nvidiaResultStatus.textContent = artifact.status;
+  controls.nvidiaResultStatus.textContent = `ARCHIVED · ${artifact.status}`;
   controls.nvidiaResultImage.src = artifact.imageUrl;
   controls.nvidiaResultImage.alt = artifact.title;
   const hasWarpOverlay = Boolean(artifact.warpOverlayUrl);
@@ -352,13 +366,14 @@ function showNvidiaVisual(id: string, log = true): void {
   controls.nvidiaResultLayerNote.textContent = artifact.fused
     ? "RTX frame + Warp/CUDA flood depth + Content Agents material/physics + SimReady validator"
     : "개별 NVIDIA 산출물 원본 보기 — 오른쪽에서 융합 메인으로 돌아갈 수 있습니다.";
-  controls.nvidiaResultCaption.textContent = artifact.caption;
+  controls.nvidiaResultCaption.textContent =
+    "사당 317-6 보관 결과입니다. 현재 주소·강우 시나리오에 대한 실시간 계산 결과가 아닙니다. " + artifact.caption;
   controls.nvidiaResultEvidence.textContent = artifact.evidence;
   controls.nvidiaResultSource.textContent = artifact.sourcePath;
   for (const button of controls.nvidiaVisualButtons) {
     button.classList.toggle("active", button.dataset.nvidiaVisual === artifact.id);
   }
-  if (log) addLog(`NVIDIA 결과 메인 표시: ${artifact.title}`, "success");
+  if (log) addLog(`사당 NVIDIA 보관 결과 표시: ${artifact.title}`, "info");
 }
 
 // ---------------------------------------------------------------- stats loop
@@ -528,8 +543,9 @@ syncNvidiaLiveLink();
 
 controls.nvidiaResultClose.addEventListener("click", () => {
   controls.nvidiaResultViewer.hidden = true;
+  hideNvidiaLiveFrame();
   for (const button of controls.nvidiaVisualButtons) button.classList.remove("active");
-  addLog("로컬 Three.js 비교 보기로 전환했습니다. 오른쪽 NVIDIA 썸네일을 누르면 NVIDIA-only 메인으로 복귀합니다.", "info");
+  addLog("로컬 Three.js 비교 보기로 전환했습니다. 오른쪽 NVIDIA 썸네일을 누르면 사당 보관 결과를 볼 수 있습니다.", "info");
 });
 
 controls.dryButton.addEventListener("click", () => {
@@ -565,6 +581,4 @@ viewer?.start(() => {});
 const queryFromUrl = new URLSearchParams(window.location.search).get("q");
 controls.promptInput.value = queryFromUrl ?? "사당동 317-6번지 디지털 트윈 만들어줘";
 renderAgentRun(runLocalAddressAgent(controls.promptInput.value, initialTwin, initialManifest));
-showNvidiaVisual("fused", false);
-
 window.addEventListener("beforeunload", () => viewer?.dispose());

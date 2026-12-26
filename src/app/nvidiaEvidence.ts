@@ -94,7 +94,7 @@ export function getNvidiaVisualArtifacts(): NvidiaVisualArtifact[] {
       warpOverlayUrl: warpFloodDepthUrl,
       sourcePath: "ovrtx first frame + Warp depth + Content Agents/SimReady acceptance",
       caption:
-        "새 메인 결과입니다. train1의 ovrtx RTX 프레임을 베이스로 쓰고, NVIDIA Warp/CUDA 수심 결과와 Content Agents/SimReady 통과 메타데이터를 한 화면에 융합했습니다.",
+        "2026년 6월 train1의 ovrtx RTX 프레임, NVIDIA Warp/CUDA 수심 결과와 Content Agents/SimReady 통과 메타데이터를 융합한 보관 이미지입니다.",
       evidence: `${gateEvidence(gates, "OMNIVERSE.OVRTX_FIRST_FRAME.001")} · ${gateEvidence(gates, "NVIDIA.WARP_FLOOD.001")}`,
       fused: true
     },
@@ -178,7 +178,7 @@ export function getNvidiaEvidenceSummary(): NvidiaEvidenceSummary {
     browserEvidence: gateEvidence(gates, "OMNIVERSE.OVSTREAM_BROWSER.001"),
     workflow: text(object(materialSidecar).nvidia_workflow, text(object(physicsSidecar).nvidia_workflow)),
     caveat: bool(contentRun.passed)
-      ? "기본 메인 화면은 train1에서 생성한 NVIDIA 결과 프레임·Warp 수심·Content Agents/SimReady 메타데이터를 융합한 NVIDIA-only 결과 뷰입니다. 로컬 Three.js는 비교용입니다."
+      ? "2026-06 사당 317-6 보관 결과입니다. 현재 입력 주소 또는 강우 설정의 실시간 결과가 아니며, 도시 침수 예측을 검증한 결과도 아닙니다."
       : "Content Agents 실행 증거가 통과 상태가 아닙니다."
   };
 }
@@ -193,8 +193,8 @@ export function nvidiaEvidenceHtml(): string {
   return `
     <div class="nvidia-card-head">
       <div>
-        <span class="nvidia-kicker">NVIDIA-only main result</span>
-        <b>융합 메인: ovrtx RTX frame + Warp/CUDA flood + Content Agents/SimReady</b>
+        <span class="nvidia-kicker">Archived Sadang 317-6 evidence</span>
+        <b>사당 보관 결과: ovrtx RTX frame + Warp/CUDA flood + Content Agents/SimReady</b>
       </div>
       <span class="nvidia-status ${summary.acceptanceStatus === "passed" ? "passed" : "warn"}">${escapeHtml(summary.acceptanceStatus)} · ${escapeHtml(gateText)}</span>
     </div>
