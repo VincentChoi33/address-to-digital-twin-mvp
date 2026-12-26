@@ -4,11 +4,11 @@ import sadangTwin from "../../samples/sadang_317_6/twin.json";
 import { buildPreviewTwin } from "../../core/previewTwin";
 import type { SourceManifest, TwinProject } from "../../types/twin";
 import {
-  confidenceKo,
+  confidenceLabel,
   coordinateText,
   dataReadinessSummary,
   floodRiskSummary,
-  geocodingStatusKo,
+  geocodingStatus,
   layerRows,
   rainLabelText,
   scenarioNarrativeText
@@ -20,16 +20,16 @@ const fallbackManifest = buildPreviewTwin("부산 해운대구 우동 1408").man
 
 describe("ui helpers", () => {
   it("translates confidence levels to Korean", () => {
-    expect(confidenceKo("high")).toBe("높음");
-    expect(confidenceKo("medium")).toBe("중간");
-    expect(confidenceKo("low")).toBe("낮음");
-    expect(confidenceKo("unknown")).toBe("낮음");
+    expect(confidenceLabel("high")).toBe("높음");
+    expect(confidenceLabel("medium")).toBe("중간");
+    expect(confidenceLabel("low")).toBe("낮음");
+    expect(confidenceLabel("unknown")).toBe("낮음");
   });
 
   it("describes geocoding providers", () => {
-    expect(geocodingStatusKo("vworld")).toContain("VWorld");
-    expect(geocodingStatusKo("nominatim")).toContain("Nominatim");
-    expect(geocodingStatusKo("fallback")).toContain("미연결");
+    expect(geocodingStatus("vworld")).toContain("VWorld");
+    expect(geocodingStatus("nominatim")).toContain("Nominatim");
+    expect(geocodingStatus("fallback")).toContain("미연결");
   });
 
   it("formats the center coordinate", () => {

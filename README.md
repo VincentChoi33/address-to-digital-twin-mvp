@@ -3,11 +3,17 @@
 [![CI](https://github.com/VincentChoi33/address-to-digital-twin-mvp/actions/workflows/ci.yml/badge.svg)](https://github.com/VincentChoi33/address-to-digital-twin-mvp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**[Open the live GitHub Pages demo](https://vincentchoi33.github.io/address-to-digital-twin-mvp/).** No account or API key required.
+**[Open the English demo](https://vincentchoi33.github.io/address-to-digital-twin-mvp/?lang=en)** · **[한국어 데모](https://vincentchoi33.github.io/address-to-digital-twin-mvp/?lang=ko)** · No account or key required.
 
-1. Keep the default Sadang sample (or enter `317-6 Sadang-dong, Dongjak-gu, Seoul`).
-2. On a WebGL-capable browser, press **극한폭우 140mm/h** to select the cloudburst. The current address's Three.js scene and simulated water statistics update locally.
-3. Download **source_manifest.json** and **qa_report.html** under **검토 산출물** to inspect the data provenance and preview limitations.
+1. Keep the preloaded Sadang scene. Look for the highlighted building.
+2. Choose **Cloudburst · 140 mm/h** (극한폭우 140mm/h). On mobile, tap **Try 140 mm/h rain** above the scene. Watch peak depth and drain load, then compare the **Drainage tunnel** preset.
+3. Open **Downloads** (검토 산출물) to inspect `source_manifest.json` and the localized `qa_report.html`. Expand **Archived NVIDIA results** for the June 2026 sample.
+
+The language button changes the controls, simulation messages and QA report
+in place. A link with `?lang=en` or `?lang=ko` takes precedence over the
+saved preference. Korean browsers start in Korean, other browsers in English.
+Original address input, source records and technical file identifiers are
+preserved. Switching languages does not reset the storm or re-submit the address.
 
 The static Pages demo never sends address prompts to the server-side agent. If
 WebGL is unavailable, the analysis/export flow still works, but simulation
@@ -88,12 +94,12 @@ npm ci
 npm run dev     # open the printed URL
 ```
 
-The interface is in Korean. To load the curated Seoul sample, keep the
+To load the curated Seoul sample, keep the
 default prompt or enter `317-6 Sadang-dong, Dongjak-gu, Seoul`. The exact
 shortcut `317-6` also selects this sample. Longer numbers such as
 `317-60` and other districts such as `다른동 317-6` get a separate preview.
 
-Select the **140 mm/h** cloudburst preset. Watch where water pools on
+Select the **140 mm/h** cloudburst preset on a WebGL-capable device. Watch where water pools on
 low-lying streets and check whether the drains reach capacity or water
 flows back through manholes.
 
@@ -274,7 +280,13 @@ VITE_BASE_PATH=/address-to-digital-twin-mvp/ npx vite preview --host 127.0.0.1 -
 python -m pip install playwright
 python -m playwright install chromium --only-shell
 python tests/browser_demo_smoke.py
+python tests/browser_language.py
 ```
+
+The second command runs English/Korean checks with WebGL disabled and
+with software WebGL. It tests a 140 mm/h storm, language changes during
+a running scene, unsubmitted edits, QA language, archive isolation and
+mobile layouts. Both commands block requests to third-party map services.
 
 Vitest covers the deterministic core: address normalization, offline twin generation, massing, manifest/QA building (incl. XSS escaping), OpenUSD/Omniverse export, and the hydrology bake/solver surfaces. GitHub Actions runs typecheck → tests → build → offline sample smoke on every push/PR.
 
