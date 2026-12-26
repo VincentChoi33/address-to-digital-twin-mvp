@@ -307,7 +307,7 @@ export function createUi(app: HTMLElement, twin: TwinProject, manifest: SourceMa
       <header class="command-bar">
         <div class="brand-lockup">
           <div class="brand-row">
-            <a class="eyebrow" href="./" data-en="← Flood Twin">← 침수 트윈</a>
+            <a class="eyebrow" href="./" data-en="← Downpour">← Downpour</a>
             <button type="button" id="languageToggle" aria-label="Switch to English">EN</button>
           </div>
           <h1 data-en="Seoul flood preview">주소 기반 침수 리스크 트윈</h1>

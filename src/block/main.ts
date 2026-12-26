@@ -172,7 +172,7 @@ function labels() {
 function localize() {
   const lang = currentLanguage();
   document.documentElement.lang = lang;
-  document.title = t("침수 트윈 · 배수구 비교", "Flood Twin · Drainage comparison");
+  document.title = t("Downpour · 배수구 비교", "Downpour · Drainage comparison");
   document.querySelectorAll<HTMLElement>("[data-ko]").forEach((n) => {
     n.dataset.en ??= n.textContent || "";
     n.textContent = t(n.dataset.ko!, n.dataset.en);
@@ -183,6 +183,7 @@ function localize() {
   document.querySelectorAll<HTMLElement>("i[data-icon]").forEach((n) => icon(n, n.dataset.icon!));
   el("language", t("English", "한국어"));
   $<HTMLAnchorElement>("studio").href = "studio.html?lang=" + lang;
+  $<HTMLAnchorElement>("returnToStreet").href = "./?lang=" + lang;
   label(
     host,
     t(

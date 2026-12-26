@@ -198,5 +198,6 @@ jobs:
           http_pid=$!
           trap 'kill "$http_pid"' EXIT
           curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:4173/address-to-digital-twin-mvp/ -o /dev/null
+          python tests/browser_storm.py
           python tests/browser_block.py
           python tests/browser_demo_smoke.py
