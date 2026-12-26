@@ -1,13 +1,15 @@
 import { escapeHtml } from "../lib/html";
 import type { SourceManifest, TwinProject } from "../types/twin";
 
-function confidenceText(value: string): string {
-  if (value === "high") return "높음";
-  if (value === "medium") return "중간";
-  return "낮음";
-}
-
-export function generateQaReport(twin: TwinProject, manifest: SourceManifest): string {
+export function generateQaReport(
+  twin: TwinProject, manifest: SourceManifest, language: "ko" | "en" = "ko"
+): string {
+  const t = (ko: string, en: string) => language === "en" ? en : ko;
+  function confidenceText(value: string): string {
+    if (value === "high") return t("높음", "High");
+    if (value === "medium") return t("중간", "Medium");
+    return t("낮음", "Low");
+  }
   const rows = manifest.layers
     .map(
       (layer) => `
@@ -24,33 +26,33 @@ export function generateQaReport(twin: TwinProject, manifest: SourceManifest): s
   const nextActions = manifest.next_actions.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
   const officialItems = [
     twin.buildings.some((building) => building.role === "target" && building.source_type === "official")
-      ? "대상 건물 footprint"
+      ? t("대상 건물 footprint", "target building footprint")
       : "",
     twin.buildings.some((building) => building.role === "surrounding" && building.source_type === "official")
-      ? "주변 건물 footprint"
+      ? t("주변 건물 footprint", "nearby building footprints")
       : "",
-    twin.parcel.source_type === "official" ? "필지 경계" : "",
-    twin.roads.some((road) => road.source_type === "official") ? "도로 geometry" : ""
+    twin.parcel.source_type === "official" ? t("필지 경계", "parcel boundary") : "",
+    twin.roads.some((road) => road.source_type === "official") ? t("도로 geometry", "road geometry") : ""
   ].filter(Boolean);
   const officialText =
     officialItems.length > 0
-      ? `${officialItems.join(", ")}. 단, 이 MVP의 표시는 검토용이며 법적/측량급 효력은 없습니다.`
-      : "없음. 현재 산출물은 공식 geometry 없이 프리뷰용으로 생성되었습니다.";
+      ? `${officialItems.join(", ")}. ${t("단, 이 MVP의 표시는 검토용이며 법적/측량급 효력은 없습니다.", "For preview only. Not for surveying or legal use.")}`
+      : t("없음. 현재 산출물은 공식 geometry 없이 프리뷰용으로 생성되었습니다.", "None. This is an approximate scene without official geometry.");
   const approximateItems = [
-    twin.buildings.some((building) => building.source_type !== "official") ? "일부 건물 매스/높이" : "",
-    twin.parcel.source_type !== "official" ? "필지 경계" : "",
-    twin.roads.some((road) => road.source_type !== "official") ? "일부 도로 힌트" : "",
-    "강우-침수 해석은 시연용 가속 shallow-water 모델"
+    twin.buildings.some((building) => building.source_type !== "official") ? t("일부 건물 매스/높이", "some building shapes and heights") : "",
+    twin.parcel.source_type !== "official" ? t("필지 경계", "parcel boundary") : "",
+    twin.roads.some((road) => road.source_type !== "official") ? t("일부 도로 힌트", "some road alignments") : "",
+    t("강우-침수 해석은 시연용 가속 shallow-water 모델", "accelerated rain and shallow-water simulation for illustration")
   ].filter(Boolean);
 
   return `<!doctype html>
-<html lang="ko">
+<html lang="${language}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapeHtml(twin.project_id)} QA / Confidence Report</title>
   <style>
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f6f3ed; color: #1d1b16; }
+    body { margin: 0; overflow-wrap: anywhere; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f6f3ed; color: #1d1b16; }
     main { max-width: 980px; margin: 0 auto; padding: 40px 20px 56px; }
     h1 { margin: 0 0 8px; font-size: 30px; }
     h2 { margin-top: 28px; font-size: 18px; }
@@ -73,37 +75,37 @@ export function generateQaReport(twin: TwinProject, manifest: SourceManifest): s
 <body>
   <main>
     <h1>QA / Confidence Report</h1>
-    <p class="notice">이 산출물은 제안·검토용 프리뷰입니다. 측량급 또는 법적 효력이 있는 디지털 트윈이 아닙니다.</p>
+    <p class="notice">${t("이 산출물은 제안·검토용 프리뷰입니다. 측량급 또는 법적 효력이 있는 디지털 트윈이 아닙니다.", "This preview is for inspection only. It cannot certify survey boundaries or predict flood risk.")}</p>
 
     <section class="grid">
-      <div class="metric"><b>프로젝트</b>${escapeHtml(twin.project_id)}</div>
-      <div class="metric"><b>입력 주소</b>${escapeHtml(twin.input.raw_query)}</div>
-      <div class="metric"><b>좌표 신뢰도</b>${confidenceText(twin.geocoding.confidence)}</div>
+      <div class="metric"><b>${t("프로젝트", "Project")}</b>${escapeHtml(twin.project_id)}</div>
+      <div class="metric"><b>${t("입력 주소", "Original input")}</b>${escapeHtml(twin.input.raw_query)}</div>
+      <div class="metric"><b>${t("좌표 신뢰도", "Coordinate confidence")}</b>${confidenceText(twin.geocoding.confidence)}</div>
     </section>
 
-    <h2>생성된 것</h2>
-    <p>브라우저에서 볼 수 있는 3D 프리뷰, 대상 건물 매스, 주변 건물 맥락, 필지/도로 레이어, 침수 시뮬레이션 입력을 생성했습니다.</p>
+    <h2>${t("생성된 것", "Preview contents")}</h2>
+    <p>${t("브라우저에서 볼 수 있는 3D 프리뷰, 대상 건물 매스, 주변 건물 맥락, 필지/도로 레이어, 침수 시뮬레이션 입력을 생성했습니다.", "The scene includes a target building, surrounding buildings, parcel and road layers, and simulation inputs.")}</p>
 
-    <h2>근사값인 것</h2>
+    <h2>${t("근사값인 것", "Approximations")}</h2>
     <p>${escapeHtml(approximateItems.join(", "))}</p>
 
-    <h2>공식 데이터인 것</h2>
+    <h2>${t("공식 데이터인 것", "Official geometry in the source")}</h2>
     <p>${escapeHtml(officialText)}</p>
 
-    <h2>검증이 필요한 것</h2>
+    <h2>${t("검증이 필요한 것", "Limitations")}</h2>
     <ul>${limitations}</ul>
 
-    <h2>레이어별 신뢰도</h2>
+    <h2>${t("레이어별 신뢰도", "Layer confidence")}</h2>
     <table>
-      <thead><tr><th>레이어</th><th>출처</th><th>신뢰도</th></tr></thead>
+      <thead><tr><th>${t("레이어", "Layer")}</th><th>${t("출처", "Source")}</th><th>${t("신뢰도", "Confidence")}</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
 
-    <h2>다음 권장 업그레이드</h2>
+    <h2>${t("다음 권장 업그레이드", "Recommended checks")}</h2>
     <ol>${nextActions}</ol>
 
-    <h2>좌표 요약</h2>
-    <p>선택 좌표: <code>${twin.center.lat.toFixed(5)}, ${twin.center.lon.toFixed(5)}</code> / 공급자: <code>${escapeHtml(twin.geocoding.provider)}</code></p>
+    <h2>${t("좌표 요약", "Coordinate summary")}</h2>
+    <p>${t("선택 좌표", "Coordinates")} <code>${twin.center.lat.toFixed(5)}, ${twin.center.lon.toFixed(5)}</code> / ${t("공급자", "Provider")} <code>${escapeHtml(twin.geocoding.provider)}</code></p>
   </main>
 </body>
 </html>`;

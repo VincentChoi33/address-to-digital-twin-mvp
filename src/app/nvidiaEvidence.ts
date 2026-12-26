@@ -1,3 +1,4 @@
+import { t } from "./language";
 import ovstreamBrowserFrameUrl from "../../docs/evidence/nvidia-train1-ovstream-browser-first-frame-2026-06-12.png";
 import ovrtxFirstFrameUrl from "../../docs/evidence/nvidia-train1-ovrtx-first-frame-2026-06-12.png";
 import warpFloodDepthUrl from "../../docs/evidence/nvidia-train1-warp-flood-depth-2026-06-13.png";
@@ -94,7 +95,7 @@ export function getNvidiaVisualArtifacts(): NvidiaVisualArtifact[] {
       warpOverlayUrl: warpFloodDepthUrl,
       sourcePath: "ovrtx first frame + Warp depth + Content Agents/SimReady acceptance",
       caption:
-        "2026년 6월 train1의 ovrtx RTX 프레임, NVIDIA Warp/CUDA 수심 결과와 Content Agents/SimReady 통과 메타데이터를 융합한 보관 이미지입니다.",
+        t("2026년 6월 train1의 ovrtx RTX 프레임, NVIDIA Warp/CUDA 수심 결과와 Content Agents/SimReady 통과 메타데이터를 융합한 보관 이미지입니다.", "This June 2026 composite combines a saved RTX frame, Warp depth and Content Agents / SimReady validation records."),
       evidence: `${gateEvidence(gates, "OMNIVERSE.OVRTX_FIRST_FRAME.001")} · ${gateEvidence(gates, "NVIDIA.WARP_FLOOD.001")}`,
       fused: true
     },
@@ -105,7 +106,7 @@ export function getNvidiaVisualArtifacts(): NvidiaVisualArtifact[] {
       status: "passed",
       imageUrl: ovrtxFirstFrameUrl,
       sourcePath: "docs/evidence/nvidia-train1-ovrtx-first-frame-2026-06-12.png",
-      caption: "train1 NVIDIA GPU에서 sadang_317_6.ovrtx_viewer.usda를 열고 RTX LdrColor 첫 프레임을 캡처한 결과입니다.",
+      caption: t("train1 NVIDIA GPU에서 sadang_317_6.ovrtx_viewer.usda를 열고 RTX LdrColor 첫 프레임을 캡처한 결과입니다.", "First RTX LdrColor frame captured from the saved Sadang USD stage."),
       evidence: gateEvidence(gates, "OMNIVERSE.OVRTX_FIRST_FRAME.001")
     },
     {
@@ -115,7 +116,7 @@ export function getNvidiaVisualArtifacts(): NvidiaVisualArtifact[] {
       status: "passed",
       imageUrl: ovstreamBrowserFrameUrl,
       sourcePath: "docs/evidence/nvidia-train1-ovstream-browser-first-frame-2026-06-12.png",
-      caption: "ovrtx frame을 CUDA BGRA buffer로 변환한 뒤 ovstream/WebRTC로 브라우저가 실제 디코딩한 첫 프레임입니다.",
+      caption: t("ovrtx frame을 CUDA BGRA buffer로 변환한 뒤 ovstream/WebRTC로 브라우저가 실제 디코딩한 첫 프레임입니다.", "First frame decoded by a browser over ovstream/WebRTC after CUDA BGRA conversion."),
       evidence: gateEvidence(gates, "OMNIVERSE.OVSTREAM_BROWSER.001")
     },
     {
@@ -125,7 +126,7 @@ export function getNvidiaVisualArtifacts(): NvidiaVisualArtifact[] {
       status: "passed",
       imageUrl: warpFloodDepthUrl,
       sourcePath: "docs/evidence/nvidia-train1-warp-flood-depth-2026-06-13.png",
-      caption: "브라우저 물 텍스처가 아니라 train1 CUDA GPU에서 NVIDIA Warp shallow-water smoke를 돌려 생성한 수심 프리뷰입니다.",
+      caption: t("브라우저 물 텍스처가 아니라 train1 CUDA GPU에서 NVIDIA Warp shallow-water smoke를 돌려 생성한 수심 프리뷰입니다.", "Depth preview from an archived NVIDIA Warp shallow-water check on a CUDA host."),
       evidence: gateEvidence(gates, "NVIDIA.WARP_FLOOD.001")
     }
   ];
@@ -178,8 +179,8 @@ export function getNvidiaEvidenceSummary(): NvidiaEvidenceSummary {
     browserEvidence: gateEvidence(gates, "OMNIVERSE.OVSTREAM_BROWSER.001"),
     workflow: text(object(materialSidecar).nvidia_workflow, text(object(physicsSidecar).nvidia_workflow)),
     caveat: bool(contentRun.passed)
-      ? "2026-06 사당 317-6 보관 결과입니다. 현재 입력 주소 또는 강우 설정의 실시간 결과가 아니며, 도시 침수 예측을 검증한 결과도 아닙니다."
-      : "Content Agents 실행 증거가 통과 상태가 아닙니다."
+      ? t("2026-06 사당 317-6 보관 결과입니다. 현재 입력 주소 또는 강우 설정의 실시간 결과가 아니며, 도시 침수 예측을 검증한 결과도 아닙니다.", "June 2026 Sadang archive. These files describe the recorded example only. They do not validate the current address, rainfall or flood predictions.")
+      : t("Content Agents 실행 증거가 통과 상태가 아닙니다.", "The Content Agents check did not pass.")
   };
 }
 
@@ -194,12 +195,12 @@ export function nvidiaEvidenceHtml(): string {
     <div class="nvidia-card-head">
       <div>
         <span class="nvidia-kicker">Archived Sadang 317-6 evidence</span>
-        <b>사당 보관 결과: ovrtx RTX frame + Warp/CUDA flood + Content Agents/SimReady</b>
+        <b>${t("사당 보관 결과", "Saved scene")} · ovrtx RTX frame + Warp/CUDA flood + Content Agents/SimReady</b>
       </div>
       <span class="nvidia-status ${summary.acceptanceStatus === "passed" ? "passed" : "warn"}">${escapeHtml(summary.acceptanceStatus)} · ${escapeHtml(gateText)}</span>
     </div>
     <p class="nvidia-caveat">${escapeHtml(summary.caveat)}</p>
-    <div class="nvidia-visual-pickers" aria-label="NVIDIA 실제 결과 이미지 선택">
+    <div class="nvidia-visual-pickers" aria-label="${t("NVIDIA 실제 결과 이미지 선택", "Select an archived NVIDIA image")}">
       ${getNvidiaVisualArtifacts()
         .map(
           (artifact, index) => `
@@ -220,13 +221,13 @@ export function nvidiaEvidenceHtml(): string {
       ${metric("SimReady", "validator passed", summary.simReadyStage)}
     </div>
     <details class="nvidia-details">
-      <summary>증거/주의사항 보기</summary>
+      <summary>${t("증거/주의사항 보기", "Evidence and limitations")}</summary>
       <ul>
         <li>Material session: <code>${escapeHtml(summary.materialSessionId)}</code></li>
         <li>Physics session: <code>${escapeHtml(summary.physicsSessionId)}</code></li>
         <li>ovstream: ${escapeHtml(summary.ovstreamEvidence)}</li>
         <li>browser video: ${escapeHtml(summary.browserEvidence)}</li>
-        <li>주의: Physics Agent가 이 부지를 “${escapeHtml(summary.physicsIdentification)}”로 오인했습니다. 그래서 도시/침수 의미 해석은 별도 검증 대상입니다.</li>
+        <li>${t("Physics Agent가 이 부지를 잘못 분류했습니다", "Physics Agent misclassified this site")} · “${escapeHtml(summary.physicsIdentification)}”. ${t("별도 검증이 필요합니다.", "Independent validation is required.")}</li>
       </ul>
     </details>
   `;
