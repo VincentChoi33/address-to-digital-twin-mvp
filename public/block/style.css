@@ -1227,3 +1227,5 @@ dialog .primary {
     font-size: 10px;
   }
 }
+
+@media(max-width:860px){ #modeHint{top:auto;bottom:44px} #inspect:not([hidden]) ~ #modeHint{display:none} }

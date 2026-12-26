@@ -71,7 +71,7 @@ def exercise(browser, width, height, webgl, language):
         )].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+2).map(e=>e.id||e.className)""")
         assert not overflow, overflow
 
-    page.goto(URL + "?lang=" + language)
+    page.goto(URL + "block.html?lang=" + language)
     ready()
     # Numerical results retain their original readiness check. Separately
     # require a rendered scene after software WebGL finishes its cold start.
@@ -129,6 +129,10 @@ def exercise(browser, width, height, webgl, language):
     click("#minus")
     click("#recenter")
     click("#add")
+    if width < 800:
+        hint = loc("#modeHint").bounding_box()
+        result = loc("#mobileStat").bounding_box()
+        assert result["y"] + result["height"] <= hint["y"]
     canvas = loc("#viewport canvas")
     box = canvas.bounding_box()
 

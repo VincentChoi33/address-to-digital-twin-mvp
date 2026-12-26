@@ -1,12 +1,28 @@
-# Flood Twin · Address to digital twin
+# Downpour
 
-[Open the block](https://vincentchoi33.github.io/address-to-digital-twin-mvp/?lang=en) · [See the difference](https://vincentchoi33.github.io/address-to-digital-twin-mvp/?lang=en&layout=change) · [한국어](https://vincentchoi33.github.io/address-to-digital-twin-mvp/?lang=ko) · [Full address studio](https://vincentchoi33.github.io/address-to-digital-twin-mvp/studio.html?lang=en)
+**Where does the water go when you protect the lower road?** Raise a barrier in a moving storm and compare the streets on both sides.
+
+[Start the storm](https://vincentchoi33.github.io/address-to-digital-twin-mvp/?lang=en) · [Street view at 60 s](https://vincentchoi33.github.io/address-to-digital-twin-mvp/?lang=en&scenario=divert&view=street) · [See what changed](https://vincentchoi33.github.io/address-to-digital-twin-mvp/?lang=en&scenario=divert&view=change) · [한국어](https://vincentchoi33.github.io/address-to-digital-twin-mvp/?lang=ko)
+
+[![The raised flood barrier divides a rain-soaked street. The gauge shows 25 cm of water on the low road at 60 seconds.](docs/images/downpour.jpg)](https://vincentchoi33.github.io/address-to-digital-twin-mvp/?lang=en&scenario=divert&view=street)
+
+1. Open **Street view at 60 s** and press **Show baseline**. The gate and pump together lower the mean depth on the low road from **106.4 to 24.8 cm** in this run.
+2. Return to **Show my run** and open **Map → Change**. The upstream gauge is **88.1 cm higher** and the eastern street is **28.0 cm higher**. Tap a gauge to send the pump there.
+3. Drag the timeline back, try a different intervention and open **Water balance**. Export one-second records or open a link that replays your inputs.
+
+[Solver, checks and assumptions](docs/downpour.md) · [Run locally](#quick-start) · [Sadang inlet comparison](https://vincentchoi33.github.io/address-to-digital-twin-mvp/block.html?lang=en) · [Address studio](https://vincentchoi33.github.io/address-to-digital-twin-mvp/studio.html?lang=en)
+
+A shallow-water model evolves depth and horizontal momentum on a 1 m grid. Both runs use the same initial flow, storm and upstream inflow. The district is fictional and uncalibrated. Use it for numerical experiments only. No account, API key or model server is needed. Without WebGL 2 the interactive map runs the same equations.
+
+## Sadang inlet comparison
+
+[Open the block](https://vincentchoi33.github.io/address-to-digital-twin-mvp/block.html?lang=en) · [See the difference](https://vincentchoi33.github.io/address-to-digital-twin-mvp/block.html?lang=en&layout=change) · [한국어](https://vincentchoi33.github.io/address-to-digital-twin-mvp/block.html?lang=ko) · [Full address studio](https://vincentchoi33.github.io/address-to-digital-twin-mvp/studio.html?lang=en)
 
 **Can adding four drains reduce the amount of water on the block while the
 deepest spot stays almost the same?** Try the same rain on two inlet layouts.
 The default example opens at minute 30, just as the rain stops.
 
-[![An interactive Sadang block with simulated depth contours, the address highlighted in orange and a chart comparing four and eight inlets.](docs/images/block-replay.jpg)](https://vincentchoi33.github.io/address-to-digital-twin-mvp/?lang=en)
+[![An interactive Sadang block with simulated depth contours, the address highlighted in orange and a chart comparing four and eight inlets.](docs/images/block-replay.jpg)](https://vincentchoi33.github.io/address-to-digital-twin-mvp/block.html?lang=en)
 
 1. Press **Play** to watch 30 minutes of rain and 30 minutes of drainage.
    Drag the timeline or select a point in the chart to compare identical minutes.
@@ -27,7 +43,7 @@ The default example opens at minute 30, just as the rain stops.
 | Ground with at least 5 cm of water | 5,039 m² | 4,886 m² |
 | Maximum depth, rounded | 25.2 cm | 25.2 cm |
 
-[![Teal contours show where the four extra inlets changed surface depth at minute 30.](docs/images/block-difference.jpg)](https://vincentchoi33.github.io/address-to-digital-twin-mvp/?lang=en&layout=change)
+[![Teal contours show where the four extra inlets changed surface depth at minute 30.](docs/images/block-difference.jpg)](https://vincentchoi33.github.io/address-to-digital-twin-mvp/block.html?lang=en&layout=change)
 
 The largest **local** drop was 19.4 cm. Subtracting the two maximum depths
 would miss it. The [calculation](src/block/runoff.ts) compares the two
@@ -129,7 +145,7 @@ and 45 floors.
 
 ## Quick start
 
-The root page opens the block experiment. For the original address workflow, use **Full address studio** or open the same local URL with `studio.html` appended.
+With Node.js 22.12+ and npm, start the development server below. The root page opens Downpour. Append `block.html` for the Sadang drainage comparison or `studio.html` for the original address workflow. Older links with `layout` or `q` still open the block view.
 
 ```bash
 npm ci
@@ -322,18 +338,19 @@ VITE_BASE_PATH=/address-to-digital-twin-mvp/ npx vite preview --host 127.0.0.1 -
 # Terminal 2, in an isolated Python environment
 python -m pip install playwright==1.58.0
 python -m playwright install chromium --only-shell
+python tests/browser_storm.py
 python tests/browser_block.py
 python tests/browser_demo_smoke.py
 python tests/browser_language.py
 ```
 
-The block check exercises both layouts, the difference map, time controls,
+The street check compares the same 60-second fields, moves the pump, rewinds the inputs and reopens a replay link. It verifies the downloaded water balance in both languages and exercises touch layouts. The block check exercises both layouts, the difference map, time controls,
 custom inlet placement, all five downloads, input isolation and both languages.
 The two studio checks retain the original fallback and software WebGL coverage,
 including the Sadang → different address → Sadang round trip. External
-services are blocked in all three tests.
+services are blocked in all four tests.
 
-Vitest covers the deterministic core: address normalization, offline twin generation, massing, manifest/QA building (incl. XSS escaping), OpenUSD/Omniverse export, and the hydrology bake/solver surfaces. GitHub Actions runs typecheck → tests → build → offline sample smoke on every push/PR.
+Vitest checks the shallow-water solver, timed controls and the deterministic address pipeline, including address normalization, offline twin generation, massing, manifest/QA building (incl. XSS escaping), OpenUSD/Omniverse export, and the hydrology bake/solver surfaces. GitHub Actions runs typecheck → tests → build → offline sample smoke on every push/PR.
 
 ## Upgrade path
 

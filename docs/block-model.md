@@ -1,6 +1,6 @@
 # One storm, two inlet layouts
 
-The [public experiment](https://vincentchoi33.github.io/address-to-digital-twin-mvp/?lang=en)
+The [public experiment](https://vincentchoi33.github.io/address-to-digital-twin-mvp/block.html?lang=en)
 answers a narrow question about a hypothetical surface. How does changing
 the set of inlets affect retained water when the terrain and rain stay fixed?
 
