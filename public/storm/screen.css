@@ -1239,3 +1239,10 @@ dialog dd {
     top: auto;
   }
 }
+
+/* A CPU compositor need not blur the moving scene a second time. */
+#world.software ~ .dock,
+#world.software ~ #cameras,
+#world.software ~ #intakes button {
+  backdrop-filter: none;
+}
