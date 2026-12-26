@@ -30,7 +30,7 @@ def main():
                 if urlsplit(request.url).path == "/api/agent" else None)
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.goto(URL)
+        page.goto(URL.rstrip("/") + "/studio.html")
         expect(page.locator("#riskLevel")).to_have_text("미실행")
         expect(page.locator("#statMaxDepth")).to_have_text("—")
         expect(page.locator("#rainSlider")).to_be_disabled()
