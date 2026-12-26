@@ -3,6 +3,7 @@
 import csv
 import io
 import os
+import re
 from math import isclose
 from urllib.parse import urlsplit
 
@@ -118,6 +119,32 @@ def exercise(browser, width, height, language, touch, gl):
         if gl:
             tap("#street")
             expect(loc("#street")).to_have_attribute("aria-pressed", "true")
+            if not touch:
+                # A street-level ray at this height hits quite different
+                # cells in the two runs. Picking the bed reads the same
+                # distant position in both and misses the impounded water.
+                def sightline():
+                    box = loc("#world canvas").bounding_box()
+                    page.mouse.click(
+                        box["x"] + box["width"] / 2, box["y"] + box["height"] * 49 / 90
+                    )
+                    expect(loc("#pin")).to_be_visible()
+                    point = loc("#point").inner_text()
+                    z, depth = re.search(r", (-?\d+\.\d+) · (\d+) cm", point).groups()
+                    tap("#clearPoint")
+                    return float(z), int(depth)
+
+                page.evaluate(
+                    "new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)))"
+                )
+                active_z, active_depth = sightline()
+                tap("#baseline")
+                base_z, base_depth = sightline()
+                assert (
+                    active_z - base_z >= 3 and active_depth >= 110 and base_depth < 60
+                )
+                tap("#baseline")
+                expect(loc("#depth")).to_have_text("25")
             tap("#plan")
             expect(loc("#topScale")).to_be_visible()
             expect(loc("#world canvas.plan-view")).to_be_visible()
@@ -186,6 +213,12 @@ def exercise(browser, width, height, language, touch, gl):
             tap("#plan")
             tap("[data-intake=lower]")
             expect(loc("[data-intake=lower]")).to_have_attribute("aria-pressed", "true")
+        if gl and not touch:
+            page.set_viewport_size({"width": 390, "height": 844})
+            page.wait_for_function("""()=>{
+              const c=document.querySelector("#world canvas");
+              return c.clientWidth===390 && c.width>=390 && Math.abs(c.width/c.height-c.clientWidth/c.clientHeight)<.005;
+            }""")
         assert not problems, problems
         print(
             "PASS",

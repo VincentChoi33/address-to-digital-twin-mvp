@@ -27,7 +27,7 @@ node_modules/.bin/tsx scripts/compare-storm.ts > /tmp/downpour.csv
 
 The active pump can remove up to 6 m³/s. When the gate limits the supply, the pump occasionally runs out of water. The two-control case therefore removes **less** water by pumping than the pump-only case. The lower reading also reflects water stored elsewhere and water leaving the grid.
 
-The browser rounds whole centimetres independently, including the differences. In **Map**, select a gauge to move the one pump. **Change** subtracts the uncontrolled depth from the current depth at each cell. The gauges show area averages. The colour saturates at a magnitude of 85 cm. The absolute-depth scale saturates at 1.5 m. Select open ground for a cell reading.
+The browser rounds whole centimetres independently, including the differences. In **Map**, select a gauge to move the one pump. **Change** subtracts the uncontrolled depth from the current depth at each cell. The gauges show area averages. The colour saturates at a magnitude of 85 cm. The absolute-depth scale saturates at 1.5 m. Select open ground for a cell reading. In 3D the pointer ray intersects the displaced surface. A tap in a low, oblique view can otherwise land several metres behind the visible water. Switching to the baseline keeps the selected cell fixed until the next tap.
 
 ## The domain and inputs
 
@@ -57,6 +57,6 @@ The analytic solution is described in [Delestre et al., SWASHES, section 4.1.2](
 
 ## Scope and credits
 
-The scenario is uncalibrated and synthetic. It omits a pipe network, infiltration, debris, traffic displacement, vehicle motion and vertical jets. The 3D water surface interpolates a quantized copy of the field. The reflections, foam, rain streaks, vehicles, signs and lighting are visual details. The 2D map and gauges read the numerical solution directly. The renderer cannot predict flooding, emergency access or safe driving conditions at any real address. The [Sadang inlet comparison](block-model.md) and [address studio](../README.md#full-address-studio) are separate tools.
+The scenario is uncalibrated and synthetic. It omits a pipe network, infiltration, debris, traffic displacement, vehicle motion and vertical jets. The 3D water surface interpolates a quantized copy of the field. The reflections, foam, rain streaks, vehicles, signs and lighting are visual details. Software WebGL uses one water quad per solver cell and caches the static city colour and depth while the camera stays still. It still draws the gate and the moving water in 3D. The 2D map and gauges read the numerical solution directly. The renderer cannot predict flooding, emergency access or safe driving conditions at any real address. The [Sadang inlet comparison](block-model.md) and [address studio](../README.md#full-address-studio) are separate tools.
 
 The district, road markings and city geometry are generated in code. The 3D renderer uses [Three.js and OrbitControls](../public/storm/three-LICENSE.txt) 0.160.1 under MIT. The icons are [Lucide](../public/storm/lucide-LICENSE.txt) 0.468.0. The bundled Latin fonts are [Space Grotesk](../public/storm/space-LICENSE.txt), [Barlow Condensed](../public/storm/barlow-LICENSE.txt) and [IBM Plex Mono](../public/block/plex-LICENSE.txt) from Fontsource 6.0.0 under the SIL Open Font License.

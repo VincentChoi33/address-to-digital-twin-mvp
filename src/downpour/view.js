@@ -3,6 +3,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { city, terrainMesh } from "./city.js";
 import { NX, NZ, ground, street, index, GATE, building, intakeCentre } from "./district";
 
+import { surfaceOffset } from "./probe";
 import { pavement } from "./pavement.js";
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
@@ -144,6 +145,7 @@ function sky(scene) {
     }),
   );
   scene.add(sphere);
+  return sphere;
 }
 function barrier(root) {
   const gate = new T.Group();
@@ -262,6 +264,65 @@ function streamlines(scene) {
   };
 }
 
+// Software renderers can spend most of a frame redrawing the same buildings.
+// Keep their colour AND depth until the view changes. The moving water,
+// rainfall, gate and flow tracers still use the normal 3D depth test.
+function backgroundPass(gl, scene, camera, objects) {
+  const stage = new T.WebGLRenderTarget(1, 1, {
+    depthBuffer: true,
+    depthTexture: new T.DepthTexture(1, 1, T.UnsignedIntType),
+    minFilter: T.LinearFilter,
+    magFilter: T.LinearFilter,
+  });
+  const plate = new T.Mesh(
+    new T.PlaneGeometry(2, 2),
+    new T.ShaderMaterial({
+      depthFunc: T.AlwaysDepth,
+      uniforms: { colour: { value: stage.texture }, distanceMap: { value: stage.depthTexture } },
+      vertexShader: `varying vec2 st;
+      void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+      fragmentShader: `uniform sampler2D colour,distanceMap;
+      varying vec2 st;
+      void main(){
+        gl_FragDepth=texture2D(distanceMap,st).x;
+        gl_FragColor=texture2D(colour,st);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+    }),
+  );
+  plate.renderOrder = -100;
+  plate.frustumCulled = false;
+  scene.add(plate);
+  return {
+    draw() {
+      const temporary = scene.children.filter((o) => o.visible && !objects.includes(o) && !o.isLight);
+      temporary.forEach((o) => (o.visible = false));
+      try {
+        gl.setRenderTarget(stage);
+        gl.render(scene, camera);
+      } finally {
+        gl.setRenderTarget(null);
+        temporary.forEach((o) => (o.visible = true));
+      }
+    },
+    render() {
+      objects.forEach((o) => (o.visible = false));
+      try {
+        gl.render(scene, camera);
+      } finally {
+        objects.forEach((o) => (o.visible = true));
+      }
+    },
+    resize() {
+      stage.setSize(Math.ceil(gl.domElement.width * 1.3), Math.ceil(gl.domElement.height * 1.3));
+    },
+    dispose() {
+      stage.dispose();
+    },
+  };
+}
+
 export function openCity(host, events) {
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("webgl2", {
@@ -279,11 +340,10 @@ export function openCity(host, events) {
   const software =
     !!ext &&
     /swiftshader|llvmpipe|software rasterizer/i.test(context.getParameter(ext.UNMASKED_RENDERER_WEBGL));
-  let density = software
-    ? Math.min(1, 850 / Math.max(1, host.clientWidth))
-    : Math.min(window.devicePixelRatio, innerWidth < 720 ? 1.48 : 1.3);
-  let slow = 0;
-  gl.setPixelRatio(density);
+  if (software) host.classList.add("software");
+  let density = 1,
+    lastWidth = 0,
+    slow = 0;
   scene.background = tint;
   scene.fog = new T.FogExp2(tint, 0.0158);
   const camera = new T.PerspectiveCamera(49, 1, 0.2, 480);
@@ -299,7 +359,7 @@ export function openCity(host, events) {
   const light = new T.DirectionalLight(0xb8d6ff, 1.53);
   light.position.set(-33, 85, -64);
   scene.add(ambient, light, cityLayer);
-  sky(scene);
+  const dome = sky(scene);
   city(cityLayer);
   const map = new T.CanvasTexture(pavement());
   map.colorSpace = T.SRGBColorSpace;
@@ -327,7 +387,13 @@ export function openCity(host, events) {
     rainfall: { value: 1 },
     mirror: { value: new T.Matrix4() },
   };
-  const geom = road.geometry.clone();
+  // Use the full 1 m simulation grid on software. Hardware subdivides
+  // those same cells once more for smooth shading near the curbs.
+  const geom = software ? new T.PlaneGeometry(NX, NZ, NX, NZ).rotateX(-Math.PI / 2) : road.geometry.clone();
+  if (software) {
+    const p = geom.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setY(i, ground(p.getX(i), p.getZ(i)));
+  }
   const attr = geom.attributes.position;
   const heights = new Float32Array(attr.count);
   for (let i = 0; i < attr.count; i++) heights[i] = attr.getY(i);
@@ -369,6 +435,8 @@ export function openCity(host, events) {
   ctl.addEventListener("change", () => {
     needsMirror = true;
   });
+  const backdrop = software ? backgroundPass(gl, scene, camera, [cityLayer, dome, road, groundPlane]) : null;
+  let drawn = null;
   const position = new T.Vector3();
   function setCamera(value) {
     mode = value;
@@ -413,7 +481,14 @@ export function openCity(host, events) {
     const w = host.clientWidth,
       h = host.clientHeight;
     if (w < 2 || h < 2) return;
+    if (lastWidth !== w) {
+      lastWidth = w;
+      slow = 0;
+      density = software ? Math.min(1, 850 / w) : Math.min(window.devicePixelRatio, w < 720 ? 1.48 : 1.3);
+    }
+    if (gl.getPixelRatio() !== density) gl.setPixelRatio(density);
     gl.setSize(w, h, false);
+    backdrop?.resize();
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     reflection.setSize(Math.min(software ? 486 : 1024, w), Math.min(software ? 340 : 700, h));
@@ -452,14 +527,18 @@ export function openCity(host, events) {
     else slow = Math.max(0, slow - 1);
     if (slow > 9 && density > 0.72) {
       density = Math.max(0.72, density * 0.77);
-      gl.setPixelRatio(density);
       resize();
       slow = 0;
     }
     elapsed += dt;
     ctl.update();
     camera.updateMatrixWorld();
-    if (needsMirror) mirror();
+    if (!dt && !needsMirror && drawn === current) return;
+    if (needsMirror) {
+      mirror();
+      backdrop?.draw();
+    }
+    drawn = current;
     const intensity = Math.min(1, current.rate / 165) * clamp((130 - current.time) / 40, 0, 1);
     uniforms.rainfall.value = intensity;
     uniforms.time.value = elapsed;
@@ -475,13 +554,33 @@ export function openCity(host, events) {
       o.position.set(x, current.field[index(x, z) * 3] + ground(x, z) + 0.11, z);
       o.material.opacity = 0.28 + 0.62 * a;
     });
-    gl.render(scene, camera);
+    if (backdrop) backdrop.render();
+    else gl.render(scene, camera);
   }
   const down = (e) => {
     if (e.isPrimary) pointer = [e.clientX, e.clientY];
     else pointer = null;
   };
-  let pointer = null;
+  let pointer = null,
+    probe = null;
+  // Raycaster sees the undeformed plane unless we lift its vertices as the
+  // water shader does. Rebuild the picking surface only on an actual tap.
+  function pickPoint(ray) {
+    probe ??= new T.Mesh(geom.clone(), water.material);
+    const g = probe.geometry;
+    const pos = g.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      pos.setY(i, heights[i] + surfaceOffset(pixels, pos.getX(i), pos.getZ(i)));
+    }
+    g.computeBoundingSphere();
+    const hit = ray.intersectObject(probe, false)[0];
+    if (!hit) return null;
+    if (gate.visible) {
+      const block = ray.intersectObject(gate, true)[0];
+      if (block && block.distance < hit.distance) return null;
+    }
+    return hit.point;
+  }
   const pick = (e) => {
     if (!pointer || Math.hypot(e.clientX - pointer[0], e.clientY - pointer[1]) > 5) return;
     const b = canvas.getBoundingClientRect(),
@@ -490,7 +589,7 @@ export function openCity(host, events) {
       { x: ((e.clientX - b.left) * 2) / b.width - 1, y: 1 - ((e.clientY - b.top) * 2) / b.height },
       camera,
     );
-    const q = ray.intersectObject(road, false)[0]?.point;
+    const q = pickPoint(ray);
     if (q && Math.abs(q.x) < NX / 2 && Math.abs(q.z) < NZ / 2 && !building(q.x, q.z))
       events.onPick(index(q.x, q.z));
     else events.onPick(-1);
@@ -516,8 +615,10 @@ export function openCity(host, events) {
         m.material?.map?.dispose();
         m.material?.dispose();
       });
+      probe?.geometry.dispose();
       dataTexture.dispose();
       reflection.dispose();
+      backdrop?.dispose();
       gl.dispose();
       canvas.remove();
     },
