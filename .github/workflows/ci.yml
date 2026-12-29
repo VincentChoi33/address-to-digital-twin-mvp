@@ -9,14 +9,14 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -174,7 +174,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
       - run: npm ci
@@ -188,13 +188,12 @@ jobs:
           python-version: "3.12"
       - name: Install the Chromium test runner
         run: |
-          python -m pip install playwright==1.58.0
-          python -m playwright install chromium --only-shell
+          python -m pip install playwright==1.66.1
+          python -m playwright install chromium --no-shell
       - name: Check the production path with external requests blocked
         run: |
-          mkdir -p "$RUNNER_TEMP/site/address-to-digital-twin-mvp"
-          cp -R dist/. "$RUNNER_TEMP/site/address-to-digital-twin-mvp/"
-          python -m http.server 4173 --bind 127.0.0.1 --directory "$RUNNER_TEMP/site" &
+          # Serve the production build on the same base path and server used in the README.
+          VITE_BASE_PATH=/address-to-digital-twin-mvp/ node_modules/.bin/vite preview --host 127.0.0.1 --port 4173 --strictPort &
           http_pid=$!
           trap 'kill "$http_pid"' EXIT
           curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:4173/address-to-digital-twin-mvp/ -o /dev/null

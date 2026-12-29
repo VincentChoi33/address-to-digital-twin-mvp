@@ -336,8 +336,8 @@ VITE_STATIC_DEMO=1 VITE_BASE_PATH=/address-to-digital-twin-mvp/ npm run build
 VITE_BASE_PATH=/address-to-digital-twin-mvp/ npx vite preview --host 127.0.0.1 --port 4173
 
 # Terminal 2, in an isolated Python environment
-python -m pip install playwright==1.58.0
-python -m playwright install chromium --only-shell
+python -m pip install playwright==1.66.1
+python -m playwright install chromium --no-shell
 python tests/browser_storm.py
 python tests/browser_block.py
 python tests/browser_demo_smoke.py

@@ -93,7 +93,7 @@ if __name__ == "__main__":
         for gl, widths in [(False, [(1366, 768), (390, 844), (320, 700), (768, 960), (1190, 800)]),
                            (True, [(1366, 768), (390, 844)])]:
             flags = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] if gl else ["--disable-webgl"]
-            browser = playwright.chromium.launch(headless=True, chromium_sandbox=True, args=flags)
+            browser = playwright.chromium.launch(channel="chromium", headless=True, chromium_sandbox=True, args=flags)
             for width, height in widths:
                 exercise(browser, width, height, gl)
             browser.close()

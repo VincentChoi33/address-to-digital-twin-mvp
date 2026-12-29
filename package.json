@@ -42,14 +42,14 @@
     "public:check": "python3 scripts/sanitize_public_evidence.py --check"
   },
   "dependencies": {
-    "three": "^0.160.0"
+    "three": "^0.188.0"
   },
   "devDependencies": {
-    "@types/node": "^20.11.30",
-    "@types/three": "^0.160.0",
-    "tsx": "^4.7.1",
-    "typescript": "^5.4.2",
+    "@types/node": "^22.20.8",
+    "@types/three": "^0.188.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
     "vite": "^8.1.7",
-    "vitest": "^4.1.12"
+    "vitest": "^5.1.2"
   }
 }

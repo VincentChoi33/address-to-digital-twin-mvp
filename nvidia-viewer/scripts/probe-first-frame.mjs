@@ -23,8 +23,10 @@ const report = {
 let browser;
 try {
   browser = await chromium.launch({
+    channel: 'chromium',
     headless: true,
-    args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream']
+    chromiumSandbox: true,
+    args: ['--autoplay-policy=no-user-gesture-required']
   });
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   page.on('console', (message) => {
@@ -38,7 +40,7 @@ try {
   await page.waitForFunction(() => {
     const video = document.querySelector('#remote-video');
     return document.body.dataset.firstVideoFrame === 'true' || Boolean(video && video.videoWidth > 0 && video.videoHeight > 0 && video.readyState >= 2);
-  }, { timeout: timeoutMs });
+  }, undefined, { timeout: timeoutMs });
   const videoState = await page.evaluate(() => {
     const video = document.querySelector('#remote-video');
     return {
