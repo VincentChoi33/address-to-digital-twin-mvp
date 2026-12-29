@@ -18,6 +18,7 @@ OTHER = "서울 강남구 테헤란로 152"
 def main():
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(
+            channel="chromium", chromium_sandbox=True,
             args=["--disable-webgl"], headless=True,
             executable_path=os.environ.get("DEMO_BROWSER_EXECUTABLE")
         )

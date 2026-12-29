@@ -10,7 +10,7 @@ Babylon, glTF, or any browser-side 3D renderer.
 ```bash
 npm install
 npm run build
-npx playwright install chromium
+npx playwright install chromium --no-shell
 ```
 
 The local `.npmrc` scopes `@nvidia/*` packages to NVIDIA's Omniverse npm

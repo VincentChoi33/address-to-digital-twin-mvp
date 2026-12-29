@@ -52,14 +52,14 @@
       "role": "NVIDIA ov-web-rtc Direct browser client manifest",
       "required": true,
       "size_bytes": 488,
-      "sha256": "2b1a43bf7a4bb71943e80b6467e6f3136bb997fa80d787cea90508b0e900e99e"
+      "sha256": "5f8fd7179e42808d51f4d3842c5b7a4b3bac4c647b67f86dc65e25d6258723be"
     },
     {
       "path": "ovstream_browser_client/package-lock.json",
       "role": "NVIDIA ov-web-rtc Direct browser client lockfile",
       "required": true,
-      "size_bytes": 30756,
-      "sha256": "b98db9c02f5c614576436c21cbf86987a33860a75addf3d4c0a5566a61a48521"
+      "size_bytes": 41006,
+      "sha256": "305770abf194c75c994021c4a38982b665dbe5cc2e8a288f238b559e61634595"
     },
     {
       "path": "ovstream_browser_client/.npmrc",
@@ -93,15 +93,15 @@
       "path": "ovstream_browser_client/scripts/probe-first-frame.mjs",
       "role": "Playwright browser video first-frame validation probe",
       "required": true,
-      "size_bytes": 3091,
-      "sha256": "652e9baea645efbb739b9e783baa9d7bfe119a096ae969090acea38b54dcb04b"
+      "size_bytes": 3104,
+      "sha256": "b9df494c67c17a1a01b08ba763cdd04fd30e9656b422761c9275ab7dc1545320"
     },
     {
       "path": "ovstream_browser_client/README.md",
       "role": "Browser client run and validation instructions",
       "required": true,
-      "size_bytes": 1506,
-      "sha256": "b9cd7843153adce0b1670afc6b8b62243e2245cf24017cb24a0d6d6a0ae4d162"
+      "size_bytes": 1517,
+      "sha256": "2d7f22f8ecfa788053127700349ccd2e26cab64a3b5bf57d91a2751b0b4a7257"
     },
     {
       "path": "nvidia_stack_manifest.json",
